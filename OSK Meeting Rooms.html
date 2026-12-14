@@ -549,29 +549,33 @@ const LAY={R01:[0,0,23,26],R02:[23,0,46,26],R03:[46,0,68,26],R04:[68,0,92,26],R0
  R13:[50,35,83,61],R07:[96,35,116,59],R08:[116,35,137,59],R10:[40,68,51,80],R11:[58,66,81,80],R12:[86,66,96,80],R09:[96,62,140,81]};
 const OPW={R02:1,R04:1,R06:1,R08:1};/* rooms whose west wall is the movable partition */
 const WH=6;
-const lounge=(x0,y0,x1,y1)=>{const so=(a,b,c,d)=>box(a,b,c,d,0,2.6,'#C9BBA6','#A8987F','#B5A58C');
- return so(x0+3,y0+3,x1-4,y0+7)+so(x0+3,y0+7,x0+7,y1-5)+box(x0+12,y0+12,x1-11,y1-10,0,1.6,'#D3A96F','#B68A51','#A87E48')+so(x0+12,y1-7,x0+17,y1-3)+so(x1-10,y1-9,x1-5,y1-4)};
+const SHIRT=['#FF8FAB','#4CC9F0','#FFC857','#7BD389','#B892FF','#FF9F68','#2B3442'],SKIN=['#F1C9A5','#D9A57A','#B57E57','#8C5A3C'];
+const person=(a,b,z,i)=>{const[X,Y]=PP(a,b,z);return `<path d="M${(X-4.4).toFixed(1)} ${(Y+1).toFixed(1)}q0-11.5 4.4-11.5q4.4 0 4.4 11.5z" fill="${SHIRT[i%7]}"/><circle cx="${X.toFixed(1)}" cy="${(Y-13.4).toFixed(1)}" r="3.5" fill="${SKIN[(i*3)%4]}"/>`};
+const lounge=(x0,y0,x1,y1,np=0)=>{const sp=[[x0+7,y0+5.5],[x0+5,y0+13],[x1-7.5,y1-6.5],[x0+12,y0+5.5],[x0+14.5,y1-5]];const so=(a,b,c,d)=>box(a,b,c,d,0,2.6,'#C9BBA6','#A8987F','#B5A58C');
+ return so(x0+3,y0+3,x1-4,y0+7)+so(x0+3,y0+7,x0+7,y1-5)+box(x0+12,y0+12,x1-11,y1-10,0,1.6,'#D3A96F','#B68A51','#A87E48')+so(x0+12,y1-7,x0+17,y1-3)+so(x1-10,y1-9,x1-5,y1-4)+sp.slice(0,np).map((p,i)=>person(p[0],p[1],2.6,i+3)).join('')};
 /* what each wall screen shows: a call or slides when in use, the room name when free */
-const TVBUSY=`<rect width="160" height="90" fill="#16263A"/><g class="sa">${[[4,4,'#2E4A66'],[82,4,'#4A3B5C'],[4,47,'#2F5A4E'],[82,47,'#5C4630']].map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="74" height="39" rx="3" fill="${c}"${i==0?' class="spk" stroke="#7FD1A6" stroke-width="3"':''}/><circle cx="${x+37}" cy="${y+16}" r="8" fill="#E9C9A6"/><path d="M${x+22} ${y+39}q0-12 15-12q15 0 15 12z" fill="#D8DEE6"/>`).join('')}</g>
- <g class="sb"><rect width="160" height="90" fill="#F6F1E9"/><rect x="12" y="10" width="70" height="9" rx="2" fill="#8A6436"/><rect x="12" y="24" width="44" height="5" rx="2" fill="#C9B79C"/>${[[22,30],[46,48],[70,26],[94,60],[118,42]].map(([x,h],i)=>`<rect class="bar" x="${x}" y="${84-h}" width="16" height="${h}" rx="2" fill="${i==3?'#B0844C':'#5A6472'}"/>`).join('')}</g>`;
-const TVOFF='<rect width="160" height="90" fill="#0D141D"/><text x="80" y="52" text-anchor="middle" font-size="14" fill="#56707F">Under maintenance</text>';
+const TVBUSY=`<rect width="160" height="90" fill="#FFF7EE"/><g class="sa">${[[4,4,'#FFD6A5','#FF8FAB'],[82,4,'#BDE0FE','#4CC9F0'],[4,47,'#CDEAC0','#7BD389'],[82,47,'#E4D4FF','#B892FF']].map(([x,y,c,sh],i)=>`<rect x="${x}" y="${y}" width="74" height="39" rx="4" fill="${c}"${i==0?' class="spk" stroke="#FF5D8F" stroke-width="3"':''}/><circle cx="${x+37}" cy="${y+16}" r="8" fill="${['#F1C9A5','#B57E57','#D9A57A','#8C5A3C'][i]}"/><path d="M${x+22} ${y+39}q0-12 15-12q15 0 15 12z" fill="${sh}"/>`).join('')}</g>
+ <g class="sb"><rect width="160" height="90" fill="#FFFFFF"/><rect x="12" y="10" width="70" height="9" rx="3" fill="#FF7A59"/><rect x="12" y="24" width="44" height="5" rx="2" fill="#FFD3C4"/>${[[22,30,'#FF8FAB'],[46,48,'#FFC857'],[70,26,'#4CC9F0'],[94,60,'#7BD389'],[118,42,'#B892FF']].map(([x,h,c])=>`<rect class="bar" x="${x}" y="${84-h}" width="16" height="${h}" rx="3" fill="${c}"/>`).join('')}</g>`;
+const TVOFF='<rect width="160" height="90" fill="#EEF0F2"/><text x="80" y="52" text-anchor="middle" font-size="14" fill="#8A9099">Under maintenance</text>';
 function tv(r,o,ax,x0,y0,mx,my){if(!o.st)return'';
  const F=ax?(u,v)=>PP(x0+2.03,my+3.7-7.4*u,8.7-5.9*v):(u,v)=>PP(mx-3.7+7.4*u,y0+2.03,8.7-5.9*v),O=F(0,0),U=F(1,0),V=F(0,1);
  const m=[(U[0]-O[0])/160,(U[1]-O[1])/160,(V[0]-O[0])/90,(V[1]-O[1])/90,O[0],O[1]].map(n=>n.toFixed(4)).join(' ');
- const idle=`<rect width="160" height="90" fill="#10253F"/><circle class="blink" cx="80" cy="20" r="4" fill="#2F9E63"/><text x="80" y="52" text-anchor="middle" font-size="26" font-weight="700" fill="#E6C99C">${esc(r.short||r.name)}</text><text x="80" y="72" text-anchor="middle" font-size="13" fill="#9FB0C3">Available</text>`;
+ const idle=`<rect width="160" height="90" fill="#FFF4E0"/><circle cx="138" cy="14" r="30" fill="#FFD6A5" opacity=".7"/><circle cx="14" cy="84" r="24" fill="#BDE0FE" opacity=".8"/><circle class="blink" cx="80" cy="20" r="4" fill="#2FBF71"/><text x="80" y="52" text-anchor="middle" font-size="26" font-weight="700" fill="#FF7A59">${esc(r.short||r.name)}</text><text x="80" y="72" text-anchor="middle" font-size="13" fill="#2F7D55">Available</text>`;
  return `<g class="tv" transform="matrix(${m})" style="--dl:-${((r.id.charCodeAt(1)+r.id.charCodeAt(2))*1.3%10).toFixed(1)}s">${o.st=='busy'?TVBUSY:o.st=='off'?TVOFF:idle}</g>`}
 function roomG(r,[x0,y0,x1,y1],o={}){
  const w=x1-x0,d=y1-y0,ax=w>=d,mg=Math.max(w,d)<16?2.5:5,L=Math.max(w,d)-2*mg,D=Math.max(4,Math.min(8,Math.min(w,d)-12)),mx=(x0+x1)/2,my=(y0+y1)/2;
- const scr=r.fac.includes('tv')||r.fac.includes('vc')?(ax?box(x0+1.4,my-4,x0+2,my+4,2.5,6.5,'#2A2F38','#56707F','#1F242B'):box(mx-4,y0+1.4,mx+4,y0+2,2.5,6.5,'#2A2F38','#1F242B','#56707F')):'';
+ const scr=r.fac.includes('tv')||r.fac.includes('vc')?(ax?box(x0+1.4,my-4,x0+2,my+4,2.5,6.5,'#3A3F48','#56707F','#2C3038'):box(mx-4,y0+1.4,mx+4,y0+2,2.5,6.5,'#3A3F48','#2C3038','#56707F')):'';
  let fur;
- if(r.kind=='VIP lounge')fur=lounge(x0,y0,x1,y1);
+ const pax=o.st=='busy'?(o.pax||Math.ceil(r.cap*.6)):0;
+ if(r.kind=='VIP lounge')fur=lounge(x0,y0,x1,y1,Math.min(pax,5));
  else{const n=Math.max(1,Math.min(Math.ceil(r.cap/2),Math.floor(L/2.6))),nn=Math.max(0,Math.min(n,r.cap-n));
   const tx0=ax?x0+mg:mx-D/2,tx1=ax?x1-mg:mx+D/2,ty0=ax?my-D/2:y0+mg,ty1=ax?my+D/2:y1-mg;
   const ch=(a,b)=>box(a-1.1,b-1.1,a+1.1,b+1.1,0,3.2,'#4B5361','#3A414D','#323843');
-  let far='',near='';
+  let far='',near='',fp='',np='',k=0;const sit=(a,b,f)=>{if(k<pax){const p=person(a,b,3.2,k+r.id.charCodeAt(2));k++;f?fp+=p:np+=p}};
   for(let i=0;i<n;i++){const t=(i+.5)*L/n;
    if(ax){far+=ch(tx0+t,ty0-2.4);if(i<nn)near+=ch(tx0+t,ty1+2.4)}else{far+=ch(tx0-2.4,ty0+t);if(i<nn)near+=ch(tx1+2.4,ty0+t)}}
-  fur=far+box(tx0,ty0,tx1,ty1,0,4,'#D3A96F','#B68A51','#A87E48')+pg([[tx0,ty0,4],[tx1,ty0,4],[tx1,ty0+.9,4],[tx0,ty0+.9,4]],'#E2BE8A')+near}
+  for(let i=0;i<n;i++){const t=(i+.5)*L/n;if(ax){sit(tx0+t,ty0-2.4,1);if(i<nn)sit(tx0+t,ty1+2.4,0)}else{sit(tx0-2.4,ty0+t,1);if(i<nn)sit(tx1+2.4,ty0+t,0)}}
+  fur=far+fp+box(tx0,ty0,tx1,ty1,0,4,'#D3A96F','#B68A51','#A87E48')+pg([[tx0,ty0,4],[tx1,ty0,4],[tx1,ty0+.9,4],[tx0,ty0+.9,4]],'#E2BE8A')+near+np}
  const glass=' stroke="rgba(140,165,175,.7)" stroke-width="1"';
  const lit=o.st=='busy'?pg([[x0+1,y0+1,.05],[x1-1,y0+1,.05],[x1-1,y1-1,.05],[x0+1,y1-1,.05]],'#F6C27A',' class="lit"'):'';
  const xw=o.open?'':o.op?box(x0,y0,x0+.7,y1,0,WH,'#E8CFA6','#C9A06A','#D9B886'):box(x0,y0,x0+.7,y1,0,WH,'#FFFFFF','#E9E1D5','#F6F1E9');
@@ -590,7 +594,7 @@ function liveCtx(){const nm=nowMin();
  const ds=firstOpen(),t=Math.min(SET.open*60+120,SET.close*60-30);return{ds,t,label:`${fmtS(ds)}, ${hm(t)}`}}
 function roomNow(r,c){if(!isOn(r))return{k:'off',t:'Under maintenance'};
  const bs=B.filter(b=>b.date==c.ds&&ACT.includes(b.status)&&ov(b.room,r.id)).sort((a,b)=>a.start-b.start),cur=bs.find(b=>b.start<=c.t&&hEnd(b)>c.t);
- if(cur){let e=hEnd(cur);for(const b of bs)if(b.start<=e&&hEnd(b)>e)e=hEnd(b);return{k:'busy',t:`In use until ${hm(e)}`}}
+ if(cur){let e=hEnd(cur);for(const b of bs)if(b.start<=e&&hEnd(b)>e)e=hEnd(b);return{k:'busy',t:`In use until ${hm(e)}`,pax:Math.ceil(cur.pax/PH(room(cur.room)).length)}}
  const nx=bs.find(b=>b.start>c.t);return{k:'free',t:nx?`Free until ${hm(nx.start)}`:'Free for the rest of the day'}}
 const STC={free:'#2F9E63',busy:'#D9822B',off:'#9AA0A6'};
 
@@ -600,20 +604,16 @@ function planSvg(){const c=liveCtx(),it=[],add=(b,s)=>it.push([(b[0]+b[1]+b[2]+b
  const bx=(b,z,cl)=>box(b[0],b[1],b[2],b[3],0,z,...cl),put=(b,z,cl)=>add(b,bx(b,z,cl));
  const seat=(x,y)=>bx([x-1.2,y-1.2,x+1.2,y+1.2],2.6,soft);
  const rtab=(x,y)=>add([x-4,y-4,x+4,y+4],seat(x,y-3.6)+seat(x-3.6,y)+bx([x-2,y-2,x+2,y+2],3,wood)+seat(x+3.6,y)+seat(x,y+3.6));
- let h=box(0,0,140,100,-3,3,'#FFFFFF','#D9CCB8','#E5DACA')
-  +pg([[18,81,0],[46,81,0],[46,100,0],[18,100,0]],'#EAE3D7')+pg([[24,80.2,0],[33,80.2,0],[33,81.8,0],[24,81.8,0]],'#C9A06A');
+ let h=box(0,0,140,82,-3,3,'#FFFFFF','#D9CCB8','#E5DACA')+pg([[24,80.6,0],[33,80.6,0],[33,82,0],[24,82,0]],'#C9A06A');
  Object.keys(LAY).forEach((id,i)=>{const r=room(id);if(!r)return;
-  add(LAY[id],`<g class="rm${S.pv==id?' sel':''}" data-act="plan" data-v="${id}" tabindex="0" role="button" aria-label="${esc(r.name)}, ${r.cap} seats, ${roomNow(r,c).t}" style="--d:${(.15+i*.06).toFixed(2)}s">${roomG(r,LAY[id],{op:!!OPW[id],st:roomNow(r,c).k})}</g>`)});
+  add(LAY[id],`<g class="rm${S.pv==id?' sel':''}" data-act="plan" data-v="${id}" tabindex="0" role="button" aria-label="${esc(r.name)}, ${r.cap} seats, ${roomNow(r,c).t}" style="--d:${(.15+i*.06).toFixed(2)}s">${(n=>roomG(r,LAY[id],{op:!!OPW[id],st:n.k,pax:n.pax}))(roomNow(r,c))}</g>`)});
  put([131,0,140,26],WH,core);put([39,35,49,46],WH,pod);put([89,35,96,52],WH,pod);put([40,49,48,53],3.4,wood);
  put([2,37,14,41],2.6,soft);put([2,41,6,50],2.6,soft);put([21,37,31,40],3.6,wood);put([28,46,33,62],2.6,soft);
  rtab(12,57);rtab(12,68);rtab(22,62);
  add([34,36,36,38],plant(34,36));add([1,72,3,74],plant(1,72));add([84,62,86,64],plant(84,62));add([137,36,139,38],plant(137,36));
- put([0,81,18,93],WH,core);put([46,81,64,100],4,core);put([20,88,26,96],WH,core);put([38,88,44,96],WH,core);
- put([64,81,140,100],1,['#E9E6E1','#CFCBC4','#DCD8D2']);
  it.sort((a,b)=>a[0]-b[0]).forEach(x=>h+=x[1]);
- h+=T(14,44,7,'Breakout area')+T(30,76,0,'Waiting lounge')+T(32,99,0,'Lift lobby')+T(102,92,1,'Other tenant');
- if(!RED())h+=WALK.map((pts,i)=>{const q=pts.map(p=>PP(p[0],p[1],0).map(n=>n.toFixed(1)).join(' ')),d='M'+(i==3?q.join(' L')+'Z':q.concat(q.slice(0,-1).reverse()).join(' L'));
-  return `<g pointer-events="none"><animateMotion dur="${26+i*7}s" begin="-${i*6}s" repeatCount="indefinite" path="${d}"/><ellipse rx="7" ry="3.4" fill="rgba(60,40,20,.16)"/><path d="M-5 0q0-18 5-18q5 0 5 18z" fill="${['#2B3442','#8A6436','#3E6E8E','#7A5C8C'][i]}"/><circle cy="-22" r="4.6" fill="#E9C9A6"/></g>`}).join('');
+ h+=T(14,44,7,'Breakout area')+T(30,76,0,'Waiting lounge');
+
  Object.keys(LAY).forEach(id=>{const r=room(id);if(!r)return;const[x0,y0,x1,y1]=LAY[id],mx=(x0+x1)/2,my=(y0+y1)/2,[ax_,ay_]=PP(mx,my,WH),[X,Y]=PP(mx,my,WH+12),s=roomNow(r,c),lb=r.short||r.name,w=lb.length*9.6+40,sel=S.pv==id;
   h+=`<g class="pin" data-act="plan" data-v="${id}" style="cursor:pointer"><line x1="${ax_.toFixed(0)}" y1="${ay_.toFixed(0)}" x2="${X.toFixed(0)}" y2="${Y.toFixed(0)}" stroke="${sel?'#8A6436':'#BFAF98'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
   <g class="pb" data-x="${X.toFixed(1)}" data-y="${Y.toFixed(1)}" transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) scale(${Math.min(1,VB[2]/VB0[2]).toFixed(3)})"><rect x="${(-w/2).toFixed(0)}" y="-15" width="${w.toFixed(0)}" height="30" rx="15" fill="${sel?'#8A6436':'#fff'}" stroke="${sel?'#8A6436':'#E3D7C6'}"/>
@@ -622,8 +622,7 @@ function planSvg(){const c=liveCtx(),it=[],add=(b,s)=>it.push([(b[0]+b[1]+b[2]+b
  return `<svg id="plan" data-act="pclose" viewBox="${VB.map(n=>n.toFixed(1)).join(' ')}" style="touch-action:${VB[2]<VB0[2]-1?'none':'pan-y'}" role="group" aria-label="Level 13 floor plan. Drag to move, use the zoom buttons to zoom.">${h}</svg>`}
 /* camera: drag to pan, pinch / Ctrl+scroll / buttons to zoom, fly to a room when it's picked */
 const RED=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const WALK=[[[6,30.5],[126,30.5]],[[28.5,84],[28.5,66],[37,52],[37,30.5],[70,30.5]],[[42,63.5],[94,63.5],[94,60.5],[134,60.5]],[[18,52],[25,66],[11,75]]];
-const VB0=[-384,-60,914,584];let VB=[...VB0],vbRaf=0;
+const VB0=[-308,-62,830,550];let VB=[...VB0],vbRaf=0;
 function clampVB([x,y,w,h]){const W=Math.min(VB0[2]*1.15,Math.max(VB0[2]/4.5,w)),H=W*VB0[3]/VB0[2],cx=x+w/2,cy=y+h/2,mx=VB0[0]+VB0[2]/2,my=VB0[1]+VB0[3]/2;
  const nx=Math.min(mx+VB0[2]/2,Math.max(mx-VB0[2]/2,cx)),ny=Math.min(my+VB0[3]/2,Math.max(my-VB0[3]/2,cy));return[nx-W/2,ny-H/2,W,H]}
 function setVB(v){VB=clampVB(v);const p=$('#plan');if(!p)return;p.setAttribute('viewBox',VB.map(n=>n.toFixed(1)).join(' '));const k=Math.min(1,VB[2]/VB0[2]).toFixed(3);
