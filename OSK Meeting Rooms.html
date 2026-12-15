@@ -433,7 +433,7 @@ const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 
 /* ---------- data (sample) ---------- */
 const FS={vc:'Video call',tv:'TV screen',wb:'Whiteboard',pj:'Projector',ph:'Conf. phone'};
-const KINDS=['Meeting room','Conference','Interview','Combined room'];
+const KINDS=['Meeting room','Conference','Interview','VIP lounge','Hub','Combined room'];
 /* Plaza OSK Meeting Room Level 13: rooms 1-11, and 12-16 with movable partitions open */
 const ROOMS=[
  ...[1,2,3,4,5,6].map(n=>({id:'R'+pad(n),name:'Room '+n,short:'Room '+n,kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true})),
@@ -442,6 +442,8 @@ const ROOMS=[
  {id:'R09',name:'Room 9',short:'Room 9',kind:'Conference',cap:16,fac:['vc','tv','wb','ph'],rate:180,on:true},
  {id:'R10',name:'Room 10',short:'Room 10',kind:'Interview',cap:4,fac:['tv'],rate:40,on:false},
  {id:'R11',name:'Room 11',short:'Room 11',kind:'Interview',cap:4,fac:['tv'],rate:40,on:true},
+ {id:'VIP',name:'VIP Room',short:'VIP Room',kind:'VIP lounge',cap:8,fac:['vc','tv'],rate:250,on:true},
+ {id:'HUB',name:'Hub Room',short:'Hub Room',kind:'Hub',cap:8,fac:['vc','tv'],rate:90,on:true},
  {id:'C12',name:'Room 1 & 2',short:'Room 1 & 2',kind:'Combined room',cap:20,fac:['vc','tv','wb'],rate:190,on:true,parts:['R01','R02']},
  {id:'C13',name:'Room 7 & 8',short:'Room 7 & 8',kind:'Combined room',cap:16,fac:['vc','tv','wb'],rate:150,on:true,parts:['R07','R08']},
  {id:'C14',name:'Room 7 & 9',short:'Room 7 & 9',kind:'Combined room',cap:24,fac:['vc','tv','wb','ph'],rate:240,on:true,parts:['R07','R09']},
@@ -562,10 +564,9 @@ const pg=(pts,f,x='')=>`<polygon points="${pts.map(p=>P(...p)).join(' ')}" fill=
 const box=(x0,y0,x1,y1,z0,h,t,sx,sy)=>pg([[x1,y0,z0],[x1,y1,z0],[x1,y1,z0+h],[x1,y0,z0+h]],sx)+pg([[x0,y1,z0],[x1,y1,z0],[x1,y1,z0+h],[x0,y1,z0+h]],sy)+pg([[x0,y0,z0+h],[x1,y0,z0+h],[x1,y1,z0+h],[x0,y1,z0+h]],t);
 /* plan units ≈ 5px of drawing S02-L13-01; x runs east along the window wall, y runs south to the lift core */
 const LAY={R01:[0,0,23,26],R02:[23,0,46,26],R03:[46,0,68,26],R04:[68,0,92,26],R05:[92,0,115,26],R06:[115,0,131,26],
- R08:[96,35,116,59],R07:[116,35,137,59],R09:[96,59,140,81],R11:[40,68,51,80],R10:[86,66,96,80]};
+ VIP:[50,35,83,61],R08:[96,35,116,59],R07:[116,35,137,59],R09:[96,59,140,81],R11:[40,68,51,80],HUB:[58,66,81,80],R10:[86,66,96,80]};
 /* drawn on the plan but not bookable */
-const DLAY={VIP:[50,35,83,61],HUB:[58,66,81,80]};
-const DECO={VIP:{id:'VIP',name:'VIP Room',short:'VIP Room',kind:'VIP lounge',cap:8,fac:['tv'],on:true},HUB:{id:'HUB',name:'Hub Room',short:'Hub Room',kind:'Hub',cap:6,fac:['tv'],on:true}};
+const DLAY={},DECO={};
 const OPW={R02:1,R07:1},OPY={R09:1};/* movable partitions: west wall (Room 1|2, Room 8|7) and north wall (Room 7, 8 | 9) */
 const WH=6;
 const SHIRT=['#FF8FAB','#4CC9F0','#FFC857','#7BD389','#B892FF','#FF9F68','#2B3442'],SKIN=['#F1C9A5','#D9A57A','#B57E57','#8C5A3C'];
