@@ -940,7 +940,10 @@ function vBook(){
   <div class="locb"><div><h3>Address</h3><p>Level 13, Plaza OSK<br>Jalan Ampang, 50450 Kuala Lumpur</p></div>
    <div><h3>Getting here</h3><p>Opposite Ampang Park, a two-minute walk from Ampang Park LRT and MRT.</p></div>
    <div><h3>On arrival</h3><p>${st?'Meet your guests at the Level 13 concierge. Report room issues to the admin team.':'Take the lift to Level 13 and check in at the concierge with your booking reference.'}</p></div></div></section>`;
- load3D();planFirst=true;renderPlan();renderGal();renderBk();renderHomeAvail()}
+ load3D();planFirst=true;renderPlan();renderGal();renderBk();renderHomeAvail();
+ /* staff: one page - the nav highlights Room availability while the board is in view */
+ const bk=$('#havail');if(bk){new IntersectionObserver(es=>{if(ROLE=='s'&&$('#havail'))navOn(es[0].isIntersecting?'staff-availability':'staff')},{rootMargin:'-45% 0px -50% 0px'}).observe($('#booking'))}}
+const navOn=h=>document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h));
 function renderGal(){const g=$('#gal');if(!g)return;
  g.innerHTML=ROOMS.map(r=>`<article class="gcard"><div class="gimg">${miniSvg(r)}<span class="tag">${esc(r.kind)}</span>${isOn(r)?'':'<span class="tag off">Under maintenance</span>'}</div>
  <div class="gb"><h3>${esc(r.name)}<span>${r.cap} seats</span></h3><div class="fac">${r.fac.map(f=>`<i>${FS[f]}</i>`).join('')}</div>
@@ -1220,8 +1223,12 @@ function route(){const h=location.hash.slice(1)||'book',adm=h.startsWith('admin'
  if(adm){const k=AV_ROUTES[h]?h:'admin',pc=pending().length+pendX().length;
   $('#view').innerHTML=`<div class="admin"><nav class="side" aria-label="Admin"><div class="lbl">Admin console</div>${Object.entries(AV_ROUTES).map(([r,[l]])=>`<a href="#${r}" class="${r==k?'on':''}">${l}${r=='admin-approvals'&&pc?`<span class="badge">${pc}</span>`:''}</a>`).join('')}</nav><main class="main" id="am"></main></div>`;
   AV_ROUTES[k][1]($('#am'))}
- else(({'availability':vAvail,'my-bookings':vMine,'staff-availability':vAvail,'staff-bookings':vMine})[h]||vBook)()}
-addEventListener('hashchange',()=>{closeM();scrollTo(0,0);route()});
+ else(({'availability':vAvail,'my-bookings':vMine,'staff-availability':()=>{vBook();navOn(h);requestAnimationFrame(()=>$('#booking')?.scrollIntoView({block:'start'}))},'staff-bookings':vMine})[h]||vBook)()}
+document.addEventListener('click',e=>{const a=e.target.closest?.('#nav a,.brand');if(!a||ROLE!='s'||!$('#havail'))return;const h=a.getAttribute('href').slice(1);if(h!='staff'&&h!='staff-availability')return;
+ e.preventDefault();try{history.replaceState(null,'','#'+h)}catch(_){}navOn(h);h=='staff'?scrollTo({top:0,behavior:'smooth'}):$('#booking').scrollIntoView({behavior:'smooth',block:'start'})});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);closeM();
+ if(ROLE=='s'&&$('#havail')&&(h=='staff'||h=='staff-availability')){navOn(h);h=='staff'?scrollTo({top:0,behavior:'smooth'}):$('#booking').scrollIntoView({behavior:'smooth',block:'start'});return}
+ scrollTo(0,0);route()});
 
 /* ---------- actions ---------- */
 function pickRoom(v){S.room=v;if(S.start!=null&&slotState(v,S.date,S.start,S.dur)!='ok')S.start=null;renderPlan();renderBk()}
