@@ -396,6 +396,8 @@ td small{display:block;color:var(--mute);font-size:13px}
 .sbg{display:flex;gap:32px;margin:4px 0 14px}.sbv{display:block;font:700 24px "Mona Sans",Inter,sans-serif;font-variant-numeric:tabular-nums}
 .qnote{margin-top:14px}.qnote summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px;margin-bottom:8px}
 .tlr.flash{animation:rowfl 1.1s ease 2}@keyframes rowfl{50%{background:var(--goldbg)}}
+.tl{user-select:none;-webkit-user-select:none}
+.dsel{position:absolute;top:7px;bottom:7px;border-radius:7px;background:var(--gold2);color:#fff;font-size:13px;font-weight:600;padding:0 9px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:3;box-shadow:0 4px 12px #8a643644}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -960,7 +962,7 @@ function renderBk(){const bk=$('#bk');if(!bk)return;
  <span class="sep"></span>${['vc','tv','wb','pj'].map(k=>`<button class="chip" data-act="facf" data-v="${k}" aria-pressed="${S.fac.includes(k)}">${FS[k]}</button>`).join('')}</div>
  <div class="tiles">${list.map(x=>{const sel=S.room==x.id;return `<button class="tile${sel?' sel':''}" data-act="room" data-v="${x.id}" ${isOn(x)?'':'disabled'} aria-pressed="${sel}"><span class="ti">${miniSvg(x)}</span>
   <span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${x.cap} seats</small><small>${isOn(x)?x.fac.map(f=>FS[f]).join(' · '):'Under maintenance'}</small>${g?`<span class="rate">${RM(x.rate)}<small style="display:inline"> /hr</small></span>`:''}</span></button>`}).join('')||'<p class="empty">No room matches these filters.</p>'}</div></section>`;
- if(r){const full=(SET.close-SET.open)*60,durs=[30,60,90,120,180,240].filter(d=>d<=SET.maxDur&&d<full);if(SET.maxDur>=full)durs.push(full);
+ if(r){const full=(SET.close-SET.open)*60,durs=[30,60,90,120,180,240].filter(d=>d<=SET.maxDur&&d<full);if(SET.maxDur>=full)durs.push(full);if(S.dur&&!durs.includes(S.dur)&&S.dur<=SET.maxDur){durs.push(S.dur);durs.sort((a,b)=>a-b)}
   h+=`<section class="step" id="st2"><h2><span class="n">2</span>Select a date</h2>${dateStrip(S.date,'date')}</section>
   <section class="step" id="st3"><h2><span class="n">3</span>How long?</h2><div class="opts">${durs.map(d=>`<button class="opt" data-act="dur" data-v="${d}" aria-pressed="${S.dur==d}">${d==full?'Full day':durTxt(d)}</button>`).join('')}</div></section>
   <section class="step" id="st4"><h2><span class="n">4</span>Pick a start time<span class="hint">${esc(r.name)} · ${fmtS(S.date)}</span></h2>
@@ -1017,10 +1019,10 @@ function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
 function renderHomeAvail(){const el=$('#havail');if(!el)return;if(!AV.date||closed(AV.date))AV.date=firstOpen();
  el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Room availability</h2><p>All ${PHYS().length} rooms on Level 13, with who has booked each room.</p></div></div>
  ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span></div>
- <p class="qb">Click an empty box to quick book the slot</p><div class="tlwrap">${timeline(AV.date,'s')}</div>`}
+ <p class="qb">Click an empty box to quick book the slot, or drag across boxes to choose how long</p><div class="tlwrap">${timeline(AV.date,'s')}</div>`}
 const SB={};
-function staffAsk(id,t,ds){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',pax:Math.min(4,r.cap),dur:[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
-function sbModal(){const r=room(SB.id),ap=SET.staffApproval,ds=[30,60,90,120,180,240].filter(d=>d<=SET.maxDur);
+function staffAsk(id,t,ds,dur){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',pax:Math.min(4,r.cap),dur:dur||[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
+function sbModal(){const r=room(SB.id),ap=SET.staffApproval,ds=[...new Set([30,60,90,120,180,240,SB.dur])].filter(d=>d<=SET.maxDur).sort((a,b)=>a-b);
  modal(`<h2>Book ${esc(r.name)}</h2><p>${fmtD(SB.ds)} · up to ${r.cap} seats</p>
  <div class="sbg"><div><span class="sl">Starts</span><b class="sbv">${hm(SB.t)}</b></div><div><span class="sl">Ends</span><b class="sbv">${hm(SB.t+SB.dur)}</b></div></div>
  <span class="sl">How long</span><div class="opts" style="margin:6px 0 16px">${ds.map(d=>`<button class="opt" data-act="sbdur" data-v="${d}" aria-pressed="${d==SB.dur}" ${slotState(SB.id,SB.ds,SB.t,d)=='ok'?'':'disabled'}>${durTxt(d)}</button>`).join('')}</div>
@@ -1037,13 +1039,29 @@ function staffBook(){const r=room(SB.id),ti=$('#sbt'),t=ti.value.trim(),pi=$('#s
  done({room:r.id,date:SB.ds,start:SB.t,end:SB.t+SB.dur,type:'staff',name:ME.name,org:ME.dept,email:ME.email,phone:'',sid:ME.sid,title:t,pax,notes:($('#sbn')?.value||'').trim(),amount:0,mine:true,created:Date.now(),status:SET.staffApproval?'pending':'approved'});
  if(location.hash.includes('availability'))vAvail();else renderHomeAvail()}
 
+/* availability boards: drag across free boxes in one row to choose how long, then book */
+function boardBook(rid,t,dur){if(ROLE=='s')return staffAsk(rid,t,AV.date,dur);S.room=rid;S.date=AV.date;S.start=t;S.dur=dur;location.hash='book';setTimeout(()=>$('#st5')?.scrollIntoView({block:'start'}),60)}
+const DG={on:0,sup:0};
+function drawDrag(){const a=Math.min(DG.i0,DG.i1),b=Math.max(DG.i0,DG.i1),n=DG.cells.length,o=SET.open*60;
+ if(!DG.el){DG.el=document.createElement('div');DG.el.className='dsel';DG.row.append(DG.el)}
+ DG.el.style.left=`calc(${(a/n*100).toFixed(3)}% + 2px)`;DG.el.style.width=`calc(${((b-a+1)/n*100).toFixed(3)}% - 4px)`;DG.el.textContent=`${hm(o+a*30)}–${hm(o+(b+1)*30)} · ${durTxt((b-a+1)*30)}`}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest?.('button.c[data-act=avslot]');if(!c||e.pointerType=='touch'||e.button)return;
+ const row=c.parentElement,cells=[...row.children].filter(x=>x.classList.contains('c'));
+ Object.assign(DG,{on:1,row,cells,i0:cells.indexOf(c),i1:cells.indexOf(c),moved:0,rid:c.dataset.v.split('|')[0],x0:e.clientX,el:null});e.preventDefault()});
+addEventListener('pointermove',e=>{if(!DG.on)return;if(!DG.moved&&Math.abs(e.clientX-DG.x0)<6)return;DG.moved=1;
+ const r=DG.row.getBoundingClientRect(),n=DG.cells.length,i=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n))),st=Math.sign(i-DG.i0);
+ let j=DG.i0;while(j!=i&&DG.cells[j+st]?.tagName=='BUTTON'&&(Math.abs(j+st-DG.i0)+1)*30<=SET.maxDur)j+=st;DG.i1=j;drawDrag()});
+addEventListener('pointerup',()=>{if(!DG.on)return;DG.on=0;DG.el?.remove();if(!DG.moved)return;DG.sup=1;setTimeout(()=>DG.sup=0,0);
+ const a=Math.min(DG.i0,DG.i1),b=Math.max(DG.i0,DG.i1);boardBook(DG.rid,SET.open*60+a*30,(b-a+1)*30)});
+addEventListener('click',e=>{if(DG.sup){DG.sup=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+
 /* ---------- VISITOR: availability & my bookings ---------- */
 const AV={date:null};let MT='up';
 function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S.date:firstOpen();
  const st=ROLE=='s';
  $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Room availability</h1><p>All ${PHYS().length} rooms on Level 13 at a glance${st?', with who has booked each room':''}.</p></div></div></section>
  <div class="wrap">${dateStrip(AV.date,'avdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span>${st?'<span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
- <p class="qb">Click an empty box to quick book the slot</p>
+ <p class="qb">Click an empty box to quick book the slot, or drag across boxes to choose how long</p>
  <div class="tlwrap">${timeline(AV.date,st?'s':'v')}</div></div>`}
 function bCard(b,actions){const d=parse(b.date),r=room(b.room),nm=nowMin(),live=b.date==tISO&&b.start<=nm&&b.end>nm&&ACT.includes(b.status),e0=b.end0??b.end,rj=(b.ext||[]).filter(e=>e.status=='rejected').at(-1);
  return `<article class="bcard"><div class="dd"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></div>
