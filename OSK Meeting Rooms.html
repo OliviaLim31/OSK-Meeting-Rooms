@@ -384,7 +384,7 @@ td small{display:block;color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:reduce){.pin3.free i,.p3 canvas{animation:none}}
 .zoom .ztop{font:700 13px/1 Inter,sans-serif;letter-spacing:.01em}.zoom .ztop[aria-pressed=true]{background:var(--gold2);border-color:var(--gold2);color:#fff}
 .planbox:not(.is3d) .ztop{display:none}
-.hero p.qb{color:var(--gold2);font-weight:600;font-size:18px;margin:2px 0 6px}
+.qb{color:var(--gold2);font-weight:600;font-size:16px;margin:-4px 0 14px}
 .hero.slim .in{padding-bottom:14px}.hero.slim+.wrap{padding-top:10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1001,8 +1001,9 @@ function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
 const AV={date:null};let MT='up';
 function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S.date:firstOpen();
  const st=ROLE=='s';
- $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Room availability</h1><p class="qb">Click an empty box to quick book the slot</p><p>All ${PHYS().length} rooms on Level 13 at a glance${st?', with who has booked each room':''}.</p></div></div></section>
+ $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Room availability</h1><p>All ${PHYS().length} rooms on Level 13 at a glance${st?', with who has booked each room':''}.</p></div></div></section>
  <div class="wrap">${dateStrip(AV.date,'avdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span>${st?'<span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
+ <p class="qb">Click an empty box to quick book the slot</p>
  <div class="tlwrap">${timeline(AV.date,st?'s':'v')}</div></div>`}
 function bCard(b,actions){const d=parse(b.date),r=room(b.room),nm=nowMin(),live=b.date==tISO&&b.start<=nm&&b.end>nm&&ACT.includes(b.status),e0=b.end0??b.end,rj=(b.ext||[]).filter(e=>e.status=='rejected').at(-1);
  return `<article class="bcard"><div class="dd"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></div>
