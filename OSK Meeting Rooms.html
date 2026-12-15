@@ -385,6 +385,7 @@ td small{display:block;color:var(--mute);font-size:13px}
 .zoom .ztop{font:700 13px/1 Inter,sans-serif;letter-spacing:.01em}.zoom .ztop[aria-pressed=true]{background:var(--gold2);border-color:var(--gold2);color:#fff}
 .planbox:not(.is3d) .ztop{display:none}
 .hero p.qb{color:var(--gold2);font-weight:600;font-size:18px;margin:2px 0 6px}
+.hero.slim .in{padding-bottom:14px}.hero.slim+.wrap{padding-top:10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
