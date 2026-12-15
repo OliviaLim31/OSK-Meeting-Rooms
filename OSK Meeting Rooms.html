@@ -544,7 +544,7 @@ function timeline(ds,mode){
  h+='</div></div>';
  PHYS().forEach(r=>{const jn=[...new Set(comboOf(r.id).flatMap(c=>c.parts))].filter(p=>p!=r.id).map(p=>room(p).short.replace('Room ',''));
   h+=`<div class="tlr"><div class="tln"><b>${esc(r.name)}</b><small>${r.cap} pax${jn.length?' · joins '+esc(jn.join(', ')):' · '+esc(r.kind)}</small></div><div class="tlt">`;
-  for(let t=o;t<c;t+=30){const free=mode!='a'&&r.on&&!cl&&!(isT&&t+30<=nm)&&!clash(r.id,ds,t,t+30);
+  for(let t=o;t<c;t+=30){const free=mode!='a'&&r.on&&!cl&&!clash(r.id,ds,t,t+30);
    h+=free?`<button class="c" data-act="avslot" data-v="${r.id}|${t}" aria-label="Book ${esc(r.name)} at ${hm(t)}"></button>`:'<span class="c"></span>'}
   if(!r.on)h+='<div class="tlx">Under maintenance</div>';
   else if(cl&&mode!='a')h+=`<div class="tlx">${esc(cl)}</div>`;
@@ -557,7 +557,7 @@ function timeline(ds,mode){
 const S={who:'guest',room:null,pv:null,date:null,dur:60,start:null,cap:0,fac:[],pay:'fpx',f:{...GME,pax:''}};
 const price=()=>{const r=room(S.room);return r?r.rate*S.dur/60:0};
 function slotState(rid,ds,t,dur){const c=SET.close*60;
- if(closed(ds))return'no';if(ds==tISO&&t<nowMin())return'no';if(clash(rid,ds,t,t+30))return'bk';
+ if(closed(ds))return'no';if(clash(rid,ds,t,t+30))return'bk';
  if(t+dur>c||clash(rid,ds,t,t+dur))return'no';return'ok'}
 const field=(k,l,req,type='text',extra='')=>`<label${extra}><span>${l}${req?' <span class="rq">*</span>':''}</span>${
  type=='select'?`<select data-f="${k}"><option value="">Select…</option>${DEPTS.map(d=>`<option${S.f[k]==d?' selected':''}>${d}</option>`).join('')}</select>`
