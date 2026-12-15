@@ -296,8 +296,8 @@ td small{display:block;color:var(--mute);font-size:13px}
 .pinfo[hidden]{display:none}.pclose{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer;color:var(--mute)}.pclose:hover{border-color:var(--gold);color:var(--ink)}
 .pinfo h3{margin:0;font-size:20px;padding-right:40px}.pinfo p{margin:2px 0 10px;color:var(--mute);font-size:14px}
 .st{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600}.st i{width:9px;height:9px;border-radius:50%}
-.st.free i{background:#2F9E63}.st.busy i{background:#D9822B}.st.off i{background:#9AA0A6}
-.st.free{color:var(--ok)}.st.busy{color:#A65E14}.st.off{color:var(--mute)}
+.st.free i{background:#2F9E63}.st.busy i{background:#E5484D}.st.res i{background:#E2A300}.st.off i{background:#9AA0A6}
+.st.free{color:var(--ok)}.st.busy{color:#C2333A}.st.res{color:#8A6400}.st.off{color:var(--mute)}
 @media(max-width:1000px){.vin{grid-template-columns:minmax(0,1fr)}.pinfo{position:relative;width:auto;margin-top:6px}}
 /* marquee + stats */
 .marq{background:linear-gradient(90deg,#9C7141,#B0844C,#9C7141);color:#fff;overflow:hidden;white-space:nowrap;padding:15px 0;font:600 18px "Mona Sans",Inter,sans-serif}
@@ -382,6 +382,8 @@ td small{display:block;color:var(--mute);font-size:13px}
 .pin3 i{width:9px;height:9px;border-radius:50%;flex:none}.pin3.free i{animation:ping 2s infinite}
 .pin3:hover{border-color:var(--gold)}.pin3.sel{background:#8A6436;border-color:#8A6436;color:#fff}.pin3.sel::after{background:#8A6436}
 @media(prefers-reduced-motion:reduce){.pin3.free i,.p3 canvas{animation:none}}
+.zoom .ztop{font:700 13px/1 Inter,sans-serif;letter-spacing:.01em}.zoom .ztop[aria-pressed=true]{background:var(--gold2);border-color:var(--gold2);color:#fff}
+.planbox:not(.is3d) .ztop{display:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -472,7 +474,7 @@ const clash=(rid,ds,s,e,ig)=>B.find(b=>b.date==ds&&ACT.includes(b.status)&&b.id!
    while(t<SET.close*60-30){if(rnd()<dens){const dur=pick([60,60,90,120,30,180,60]);if(t+dur>SET.close*60)break;
      if(clash(r.id,ds,t,t+dur)){t+=30;continue}
      const g=rnd()<.2,p=g?pick(GUESTS):pick(STAFF);let st=g?'confirmed':'approved';
-     if(!g&&i>=1&&rnd()<.045)st='pending';if(i<0&&rnd()<.06)st='cancelled';if(!g&&rnd()<.03)st='rejected';
+     if(!g&&i>=0&&rnd()<(i==0?.12:.045))st='pending';if(i<0&&rnd()<.06)st='cancelled';if(!g&&rnd()<.03)st='rejected';
      mk({room:r.id,date:ds,start:t,end:t+dur,type:g?'guest':'staff',name:p[0],org:p[1],email:p[0].toLowerCase().replace(/[^a-z]+/g,'.')+(g?'@example.com':'@osk.com.my'),
       title:pick(TT),pax:Math.max(1,Math.round(r.cap*(.4+rnd()*.6))),status:st,amount:g?r.rate*dur/60:0,mine:(g?p[0]==GME.name:p[0]==ME.name)&&(i%4==0||i==1),created:Date.now()-(20-i)*864e5});
      t+=dur+30*Math.floor(rnd()*3)}else t+=30}})}
@@ -606,9 +608,9 @@ function liveCtx(){const nm=nowMin();
  const ds=firstOpen(),t=Math.min(SET.open*60+120,SET.close*60-30);return{ds,t,label:`${fmtS(ds)}, ${hm(t)}`}}
 function roomNow(r,c){if(!isOn(r))return{k:'off',t:'Under maintenance'};
  const bs=B.filter(b=>b.date==c.ds&&ACT.includes(b.status)&&ov(b.room,r.id)).sort((a,b)=>a.start-b.start),cur=bs.find(b=>b.start<=c.t&&hEnd(b)>c.t);
- if(cur){let e=hEnd(cur);for(const b of bs)if(b.start<=e&&hEnd(b)>e)e=hEnd(b);return{k:'busy',t:`In use until ${hm(e)}`,pax:Math.ceil(cur.pax/PH(room(cur.room)).length)}}
+ if(cur){let e=hEnd(cur);for(const b of bs)if(b.start<=e&&hEnd(b)>e)e=hEnd(b);return{k:'busy',res:cur.status=='pending',t:`${cur.status=='pending'?'Reserved':'In use'} until ${hm(e)}`,pax:Math.ceil(cur.pax/PH(room(cur.room)).length)}}
  const nx=bs.find(b=>b.start>c.t);return{k:'free',t:nx?`Free until ${hm(nx.start)}`:'Free for the rest of the day'}}
-const STC={free:'#2F9E63',busy:'#D9822B',off:'#9AA0A6'};
+const STC={free:'#2F9E63',busy:'#E5484D',res:'#E2A300',off:'#9AA0A6'};
 
 function planSvg(){const c=liveCtx(),it=[],add=(b,s)=>it.push([(b[0]+b[1]+b[2]+b[3])/2,s]);
  const T=(x,y,z,t,fs=15)=>{const[a,b]=PP(x,y,z);return `<text x="${a.toFixed(0)}" y="${b.toFixed(0)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="#9C8A72">${t}</text>`};
@@ -629,7 +631,7 @@ function planSvg(){const c=liveCtx(),it=[],add=(b,s)=>it.push([(b[0]+b[1]+b[2]+b
  Object.keys(LAY).forEach(id=>{const r=room(id);if(!r)return;const[x0,y0,x1,y1]=LAY[id],mx=(x0+x1)/2,my=(y0+y1)/2,[ax_,ay_]=PP(mx,my,WH),[X,Y]=PP(mx,my,WH+12),s=roomNow(r,c),lb=r.short||r.name,w=lb.length*9.6+40,sel=S.pv==id;
   h+=`<g class="pin" data-act="plan" data-v="${id}" style="cursor:pointer"><line x1="${ax_.toFixed(0)}" y1="${ay_.toFixed(0)}" x2="${X.toFixed(0)}" y2="${Y.toFixed(0)}" stroke="${sel?'#8A6436':'#BFAF98'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
   <g class="pb" data-x="${X.toFixed(1)}" data-y="${Y.toFixed(1)}" transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) scale(${Math.min(1,VB[2]/VB0[2]).toFixed(3)})"><rect x="${(-w/2).toFixed(0)}" y="-15" width="${w.toFixed(0)}" height="30" rx="15" fill="${sel?'#8A6436':'#fff'}" stroke="${sel?'#8A6436':'#E3D7C6'}"/>
-  ${s.k=='free'?`<circle class="pulse" cx="${(-w/2+16).toFixed(0)}" cy="0" r="5" fill="${STC.free}"/>`:''}<circle cx="${(-w/2+16).toFixed(0)}" cy="0" r="5" fill="${STC[s.k]}" stroke="#fff" stroke-width="1.2"/>
+  ${s.k=='free'?`<circle class="pulse" cx="${(-w/2+16).toFixed(0)}" cy="0" r="5" fill="${STC.free}"/>`:''}<circle cx="${(-w/2+16).toFixed(0)}" cy="0" r="5" fill="${STC[s.res?'res':s.k]}" stroke="#fff" stroke-width="1.2"/>
   <text x="${(-w/2+28).toFixed(0)}" y="6"${sel?' style="fill:#fff"':''}>${esc(lb)}</text></g></g>`});
  return `<svg id="plan" data-act="pclose" viewBox="${VB.map(n=>n.toFixed(1)).join(' ')}" style="touch-action:${VB[2]<VB0[2]-1?'none':'pan-y'}" role="group" aria-label="Level 13 floor plan. Drag to move, use the zoom buttons to zoom.">${h}</svg>`}
 /* camera: drag to pan, pinch / Ctrl+scroll / buttons to zoom, fly to a room when it's picked */
@@ -662,12 +664,13 @@ document.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey)||!e.target.clos
 document.addEventListener('dblclick',e=>{if(!e.target.closest?.('#plan')||e.target.closest('.pin,.rm'))return;const[X,Y]=toSvg(VB,e.clientX,e.clientY);flyVB(zoomAt(VB,.6,X,Y))});
 function pinfo(){const r=room(S.pv);if(!r||!LAY[r.id])return'';
  const s=roomNow(r,liveCtx()),cb=comboOf(r.id)[0];
- return `<button class="pclose" data-act="pclose" aria-label="Close room details">×</button><h3>${esc(r.name)}</h3><p>${esc(r.kind)} · ${r.cap} seats · ${r.fac.map(f=>FS[f]).join(', ')}</p><div class="st ${s.k}"><i></i>${s.t}</div>
+ return `<button class="pclose" data-act="pclose" aria-label="Close room details">×</button><h3>${esc(r.name)}</h3><p>${esc(r.kind)} · ${r.cap} seats · ${r.fac.map(f=>FS[f]).join(', ')}</p><div class="st ${s.res?'res':s.k}"><i></i>${s.t}</div>
  ${cb?`<p style="margin:10px 0 0;color:var(--ink)">Movable partition: opens into <b>${esc(cb.name)}</b>, ${cb.cap} seats.</p>`:''}
  <div class="ctas" style="margin-top:14px;align-items:center"><button class="btn pri" data-act="bookroom" data-v="${r.id}" ${isOn(r)?'':'disabled'}>Book ${esc(r.short||r.name)}</button>${cb?`<button class="btn wh" data-act="bookroom" data-v="${cb.id}" ${isOn(cb)?'':'disabled'}>Book ${esc(cb.short)}</button>`:''}<span class="ty">${ROLE=='s'?'Free for staff':RM(r.rate)+' per hour'}</span></div>`}
 /* ---------- 3D floor plan: three.js on WebGL2. The SVG plan above is the fallback when WebGL2 or the library is unavailable. ---------- */
 const T3={st:'',rooms:{},hov:null};
 const P3=(x,y)=>[x-70,y-41];
+const GLOW={free:'#2EE59D',busy:'#FF5A5F',res:'#FFC93C',off:'#B8BDC4'};
 const WH3=7;
 function load3D(){if(T3.st)return;let ok=false;
  try{const c=document.createElement('canvas'),g=c.getContext('webgl2');ok=!!g;g?.getExtension('WEBGL_lose_context')?.loseContext()}catch(e){}
@@ -727,6 +730,9 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
   if(side=='w')blk(par,x0,y0,x0+t,y1,1.9,1.9,M.fab2);if(side=='e')blk(par,x1-t,y0,x1,y1,1.9,1.9,M.fab2)};
  const plant=(x,y)=>{cyl(sc,x,y,0,1.9,.95,M.pot);const[a,b]=P3(x,y);[[0,3.6,0,1.9,M.leaf],[.7,4.6,.3,1.2,M.leaf2],[-.6,4.3,-.4,1.1,M.leaf2]].forEach(([dx,yy,dz,r,m])=>{const f=new T.Mesh(new T.IcosahedronGeometry(r,1),m);f.position.set(a+dx,yy,b+dz);f.castShadow=true;sc.add(f)})};
  /* rooms */
+ const glowTex=hz=>{const c=document.createElement('canvas');c.width=hz?64:8;c.height=hz?8:64;const x=c.getContext('2d'),g=hz?x.createLinearGradient(0,0,64,0):x.createLinearGradient(0,0,0,64);
+  [[0,0],[.3,.35],[.46,.95],[.5,1],[.54,.95],[.7,.35],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);return new T.CanvasTexture(c)};
+ const gtV=glowTex(0),gtH=glowTex(1);
  const ents=Object.entries(LAY),groups=[];
  ents.forEach(([id,bb],i)=>{const r=room(id);if(!r)return;const[x0,y0,x1,y1]=bb,g=new T.Group();g.userData.id=id;sc.add(g);groups.push(g);
   const fm=new T.MeshStandardMaterial({color:'#EFE6D9',roughness:.9});blk(g,x0+.25,y0+.25,x1-.25,y1-.25,0,.3,fm,false);
@@ -755,9 +761,13 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
    g.add(sg);scr={ctx:c2.getContext('2d'),tex,mode:'',off:i*1.7,r}}
   const lit=new T.Mesh(new T.PlaneGeometry(w-1,d-1),new T.MeshBasicMaterial({color:0xffc27a,transparent:true,opacity:.18,depthWrite:false}));
   lit.rotation.x=-Math.PI/2;const[la,lb]=P3(mx,my);lit.position.set(la,.33,lb);lit.visible=false;g.add(lit);
+  const gmk=tx=>new T.MeshBasicMaterial({map:tx,color:0x2EE59D,transparent:true,opacity:0,depthWrite:false,depthTest:false,toneMapped:false}),gm=[gmk(gtV),gmk(gtH)],glow=new T.Group(),GW=3.4;
+  [[x0,y0,x1,y0],[x0,y1,x1,y1],[x0,y0,x0,y1],[x1,y0,x1,y1]].forEach(([a,b,c,d])=>{const hz=b==d,len=Math.hypot(c-a,d-b)+GW*.5;
+   const m=new T.Mesh(new T.PlaneGeometry(hz?len:GW,hz?GW:len),hz?gm[0]:gm[1]);m.rotation.x=-Math.PI/2;const[px,pz]=P3((a+c)/2,(b+d)/2);m.position.set(px,WH3+.5,pz);m.renderOrder=10;glow.add(m)});
+  glow.visible=false;g.add(glow);
   const dyn=new T.Group();g.add(dyn);
   const pin=document.createElement('button');pin.className='pin3';pin.dataset.act='plan';pin.dataset.v=id;pin.innerHTML=`<i></i>${esc(r.short||r.name)}`;pinsEl.append(pin);
-  T3.rooms[id]={g,fm,dyn,lit,scr,seats,pin,key:'',i,pos:new T.Vector3(la,WH3+4,lb)}});
+  T3.rooms[id]={g,fm,dyn,lit,scr,seats,pin,glow,gm,key:'',i,pos:new T.Vector3(la,WH3+4,lb)}});
  /* the rest of the floor */
  blk(sc,131,0,140,26,0,WH3,M.core);
  [[39,35,49,46],[89,35,96,52]].forEach(([a,b,c,d])=>{blk(sc,a,b,c,d,0,WH3,M.glass,false);[[a,b,c,b+.4],[a,d-.4,c,d],[a,b,a+.4,d],[c-.4,b,c,d]].forEach(e=>blk(sc,...e,WH3,.35,M.frame,false));blk(sc,a+2,b+2,c-2,b+4.5,0,2.4,M.fab)});
@@ -793,16 +803,21 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
  const keepIn=()=>{C.tT.x=Math.max(-70,Math.min(70,C.tT.x));C.tT.z=Math.max(-41,Math.min(41,C.tT.z))};
  T3.zoom=f=>{C.tR=clampR(C.tR*f);C.last=performance.now()};
  T3.reset=()=>{C.tT.set(0,0,2);C.tR=258;C.tAz=C.base=.72;C.tEl=.66;C.last=performance.now()};
+ T3.top=false;T3.gl=0;
+ T3.setTop=on=>{T3.top=on;const k=Math.round(C.tAz/(2*Math.PI))*2*Math.PI;C.last=performance.now();
+  if(on){C.tAz=k;C.tEl=1.5;C.tR=Math.min(C.tR,236);if(C.tR>200)C.tT.set(0,0,0)}else{C.tAz=C.base=k+.72;C.tEl=.66;C.tR=258;C.tT.set(0,0,2)}
+  cv.style.touchAction=on?'none':'pan-y';document.querySelectorAll('[data-act=ztop]').forEach(b=>b.setAttribute('aria-pressed',on))};
  T3.focus=id=>{const o=T3.rooms[id];if(!o)return;C.tT.set(o.pos.x,1.5,o.pos.z);C.tR=Math.min(C.tR,118);C.base=C.tAz;C.last=performance.now()};
- const PT=new Map();let moved=0,sx=0,sy=0,az0=0,el0=0,d0=1,r0=258,hovRaf=0;
+ const PT=new Map();let moved=0,sx=0,sy=0,az0=0,el0=0,tx0=0,tz0=0,d0=1,r0=258,hovRaf=0;
  cv.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);C.last=performance.now();
-  if(PT.size==1){moved=0;sx=e.clientX;sy=e.clientY;az0=C.tAz;el0=C.tEl}else if(PT.size==2){const[a,b]=[...PT.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;r0=C.tR}});
+  if(PT.size==1){moved=0;sx=e.clientX;sy=e.clientY;az0=C.tAz;el0=C.tEl;tx0=C.tT.x;tz0=C.tT.z}else if(PT.size==2){const[a,b]=[...PT.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;r0=C.tR}});
  cv.addEventListener('pointermove',e=>{
   if(!PT.has(e.pointerId)){if(e.pointerType=='mouse'&&!hovRaf)hovRaf=requestAnimationFrame(()=>{hovRaf=0;const id=pick(e);if(id!=T3.hov){T3.hov=id;cv.classList.toggle('hov',!!id);paint3D()}});return}
   PT.set(e.pointerId,[e.clientX,e.clientY]);C.last=performance.now();
   if(PT.size==1){const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<6)return;
    if(!moved){moved=1;try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.classList.add('drag')}
-   C.tAz=az0-dx*.007;C.tEl=Math.max(.32,Math.min(1.25,el0+dy*.005))}
+   if(T3.top){const k=2*C.R*Math.tan(cam.fov*Math.PI/360)/(cv.clientHeight||1);C.tT.x=tx0-dx*k;C.tT.z=tz0-dy*k;keepIn()}
+   else{C.tAz=az0-dx*.007;C.tEl=Math.max(.32,Math.min(1.25,el0+dy*.005))}}
   else if(PT.size==2){moved=1;const[a,b]=[...PT.values()];C.tR=clampR(r0*d0/(Math.hypot(a[0]-b[0],a[1]-b[1])||1))}});
  const up=e=>{if(!PT.delete(e.pointerId))return;cv.classList.remove('drag');C.base=C.tAz;C.last=performance.now();
   if(!PT.size&&!moved&&e.type=='pointerup'){const id=pick(e);if(id)H.plan(id);else if(S.pv){S.pv=null;renderPlan()}}};
@@ -814,12 +829,14 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
  /* render loop: runs only while the model is on screen */
  const v=new T.Vector3();let t0=0,lastTV=0;
  const frame=now=>{T3.raf=0;if(!box.isConnected||!T3.vis)return;T3.raf=requestAnimationFrame(frame);if(!t0)t0=now;
-  if(!red&&now-C.last>4000)C.tAz=C.base+Math.sin(now*.00017)*.2;
+  if(!red&&!T3.top&&now-C.last>4000)C.tAz=C.base+Math.sin(now*.00017)*.2;
+  T3.gl+=((T3.top&&C.el>1.3?1:0)-T3.gl)*.12;
   C.az+=(C.tAz-C.az)*.07;C.el+=(C.tEl-C.el)*.08;C.R+=(C.tR-C.R)*.1;C.tgt.lerp(C.tT,.08);
   const ce=Math.cos(C.el);cam.position.set(C.tgt.x+Math.sin(C.az)*ce*C.R,C.tgt.y+Math.sin(C.el)*C.R,C.tgt.z+Math.cos(C.az)*ce*C.R);cam.lookAt(C.tgt);
   const busyTV=!red&&now-lastTV>120;if(busyTV)lastTV=now;
   Object.values(T3.rooms).forEach(o=>{
    if(!red){const k=Math.min(1,Math.max(0,(now-t0-150-o.i*70)/750));o.g.position.y=28*Math.pow(1-k,3)}
+   o.glow.visible=T3.gl>.02;if(o.glow.visible){const op=T3.gl*(red?.85:.68+.24*Math.sin(now*.0032+o.i*.9));o.gm[0].opacity=o.gm[1].opacity=op}
    if(o.lit.visible)o.lit.material.opacity=red?.2:.14+.1*Math.sin(now*.002+o.i);
    if(busyTV&&o.scr?.mode=='busy')drawTV(o.scr,now)});
   R.render(sc,cam);
@@ -839,11 +856,12 @@ function update3D(){const c=liveCtx();
    if(st.k=='busy'){const n=Math.min(st.pax||Math.ceil(r.cap*.6),o.seats.length);
     for(let i=0;i<n;i++){const s=o.seats[i],p=T3.person(i*13+o.i*7+3),[a,b]=P3(s.x,s.y);p.position.set(a,s.dy,b);p.rotation.y=s.rot;o.dyn.add(p)}}
    if(o.scr){o.scr.mode=st.k;drawTV(o.scr,performance.now())}}
-  o.pin.className=`pin3 ${st.k}${S.pv==id?' sel':''}`;o.pin.firstChild.style.background=STC[st.k];o.pin.setAttribute('aria-label',`${r.name}, ${r.cap} seats, ${st.t}`)});
+  o.pin.className=`pin3 ${st.k}${st.res?' res':''}${S.pv==id?' sel':''}`;o.pin.firstChild.style.background=STC[st.res?'res':st.k];
+  const gc=GLOW[st.res?'res':st.k];o.gm.forEach(m=>m.color.set(gc));o.pin.setAttribute('aria-label',`${r.name}, ${r.cap} seats, ${st.t}`)});
  paint3D()}
 let planFirst=true;
 function renderPlan(){const w=$('#planwrap');if(!w)return;
- if(T3.st=='on'){if(T3.box.parentNode!==w){w.innerHTML='';w.append(T3.box)}update3D();T3.start()}
+ if(T3.st=='on'){if(T3.box.parentNode!==w){w.innerHTML='';w.append(T3.box)}w.closest('.planbox')?.classList.add('is3d');update3D();T3.start()}
  else if(T3.st=='loading'){if(!w.querySelector('.p3'))w.innerHTML='<div class="p3 wait" aria-hidden="true"></div>'}
  else{w.innerHTML=planSvg();setVB(VB);if(!planFirst)w.classList.add('still');planFirst=false}
  const pi=$('#pinfo');pi.innerHTML=pinfo();pi.hidden=!pi.innerHTML}
@@ -897,7 +915,7 @@ function vBook(){
    <li><span><b>Screens and video calls</b><span>${PHYS().filter(r=>r.fac.includes('vc')).length} rooms have video conferencing; every room has a screen.</span></span></li>
    <li><span><b>A waiting lounge</b><span>Check in at the Level 13 concierge and wait in the lounge.</span></span></li></ol></div>`;
  $('#view').innerHTML=`<section class="vh">${sky()}<div class="vin"><div class="copy">${copy}</div>
-  <div class="planbox"><div class="pcap"><span class="live"><i></i>${free} of ${on.length} rooms free · ${c.label}</span><span class="legend" style="margin:0"><span class="st free"><i></i>Free</span><span class="st busy"><i></i>In use</span><span class="st off"><i></i>Maintenance</span><span class="st op"><i></i>Movable partition</span><span style="color:var(--mute)">· Drag to turn, scroll to zoom, tap a room</span></span></div><div id="planwrap"></div><div class="zoom" role="group" aria-label="Floor plan view"><button id="zin" data-act="zin" aria-label="Zoom in" title="Zoom in (or scroll, or pinch)">+</button><button id="zout" data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zreset" aria-label="Reset view" title="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button></div><div class="pinfo" id="pinfo"></div></div></div></section>
+  <div class="planbox"><div class="pcap"><span class="live"><i></i>${free} of ${on.length} rooms free · ${c.label}</span><span class="legend" style="margin:0"><span class="st free"><i></i>Free</span><span class="st busy"><i></i>In use</span><span class="st res"><i></i>Reserved</span><span class="st off"><i></i>Maintenance</span><span class="st op"><i></i>Movable partition</span><span style="color:var(--mute)">· Drag to turn, scroll to zoom, press T for top view</span></span></div><div id="planwrap"></div><div class="zoom" role="group" aria-label="Floor plan view"><button class="ztop" data-act="ztop" aria-pressed="${!!T3.top}" aria-label="Top view" title="Top view (press T)">Top</button><button id="zin" data-act="zin" aria-label="Zoom in" title="Zoom in (or scroll, or pinch)">+</button><button id="zout" data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zreset" aria-label="Reset view" title="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button></div><div class="pinfo" id="pinfo"></div></div></div></section>
  <div class="marq" aria-hidden="true"><div>${mq+mq}</div></div>
  <div class="stats"><div><b>${ph.length}</b><span>meeting rooms</span></div><div><b>${Math.min(...caps)}–${Math.max(...caps)}</b><span>seats per room</span></div>${st?`<div><b>${ROOMS.filter(r=>r.parts).length}</b><span>combined layouts</span></div>`:`<div><b>${RM(Math.min(...rates))}</b><span>per hour, from</span></div>`}<div><b>${hm(SET.open*60)}–${hm(SET.close*60)}</b><span>${SET.weekends?'every day':'Monday to Friday'}</span></div></div>
  <section class="band2" id="rooms"><div class="shd"><div><h2>${ph.length} rooms, one floor</h2><p>Movable partitions join Meeting Rooms 1 + 2, 3 + 4, 5 + 6 and the two 8-Pax Rooms for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
@@ -1181,7 +1199,8 @@ const H={
  plan:v=>{S.pv=S.pv==v?null:v;renderPlan();if(S.pv)focusRoom(S.pv)},
  zin:()=>T3.st=='on'?T3.zoom(.72):flyVB(zoomAt(VB,.68,VB[0]+VB[2]/2,VB[1]+VB[3]/2)),
  zout:()=>T3.st=='on'?T3.zoom(1/.72):flyVB(zoomAt(VB,1/.68,VB[0]+VB[2]/2,VB[1]+VB[3]/2)),
- zreset:()=>T3.st=='on'?T3.reset():flyVB([...VB0]),
+ zreset:()=>T3.st=='on'?(T3.top?T3.setTop(true):T3.reset()):flyVB([...VB0]),
+ ztop:()=>{if(T3.st=='on')T3.setTop(!T3.top)},
  pclose:()=>{if(S.pv){S.pv=null;renderPlan()}},
  bookroom:v=>{S.pv=null;pickRoom(v);$('#st2')?.scrollIntoView({behavior:'smooth',block:'start'})},
  scrollto:v=>$('#'+v)?.scrollIntoView({behavior:'smooth',block:'start'}),
@@ -1237,6 +1256,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  if(el.type=='radio'){S.pay=el.value;return}
  const f=H[el.dataset.act];if(!f)return;if(el.tagName!='A')e.preventDefault();f(el.dataset.v)});
 modalEl.addEventListener('click',e=>{if(e.target==modalEl&&!mLock)closeM()});
+addEventListener('keydown',e=>{if((e.key=='t'||e.key=='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&modalEl.hidden&&!e.target.closest?.('input,textarea,select,[contenteditable]')&&T3.st=='on'&&T3.box?.isConnected){e.preventDefault();H.ztop()}});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&!modalEl.hidden&&!mLock)closeM();if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('g[data-act=plan]')){e.preventDefault();H.plan(e.target.dataset.v)}else if(e.key=='Escape'&&modalEl.hidden&&S.pv){S.pv=null;renderPlan()}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.f){S.f[t.dataset.f]=t.value;t.classList.remove('err');const s=$('#sum');if(s&&t.dataset.f=='pax')s.innerHTML=sum()}
