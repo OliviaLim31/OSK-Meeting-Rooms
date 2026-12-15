@@ -382,10 +382,16 @@ td small{display:block;color:var(--mute);font-size:13px}
 .pin3 i{width:9px;height:9px;border-radius:50%;flex:none}.pin3.free i{animation:ping 2s infinite}
 .pin3:hover{border-color:var(--gold)}.pin3.sel{background:#8A6436;border-color:#8A6436;color:#fff}.pin3.sel::after{background:#8A6436}
 @media(prefers-reduced-motion:reduce){.pin3.free i,.p3 canvas{animation:none}}
-.zoom .ztop{font:700 13px/1 Inter,sans-serif;letter-spacing:.01em}.zoom .ztop[aria-pressed=true]{background:var(--gold2);border-color:var(--gold2);color:#fff}
+.zoom .ztop{position:relative;font:700 13px/1 Inter,sans-serif;letter-spacing:.01em;background:linear-gradient(180deg,#CFA066,#8A6436);border-color:#8A6436;color:#fff;animation:topPulse 1.6s ease-out infinite}
+.zoom .ztop::after{content:"T";position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;border-radius:5px;background:#fff;color:#8A6436;border:1px solid #E3D7C6;font:700 11px/16px Inter,sans-serif;text-align:center}
+.zoom .ztop:hover{filter:brightness(1.08)}.zoom .ztop.used{animation:none}
+.zoom .ztop[aria-pressed=true]{background:#5C4224;border-color:#5C4224;animation:none;box-shadow:inset 0 0 0 2px #E8CFA6}
+@keyframes topPulse{0%{box-shadow:0 0 0 0 rgba(207,160,102,.85);transform:scale(1)}40%{transform:scale(1.07)}70%{box-shadow:0 0 0 14px rgba(207,160,102,0);transform:scale(1)}100%{box-shadow:0 0 0 0 rgba(207,160,102,0)}}
+@media(prefers-reduced-motion:reduce){.zoom .ztop{animation:none}}
 .planbox:not(.is3d) .ztop{display:none}
 .qb{color:var(--gold2);font-weight:600;font-size:16px;margin:-4px 0 14px}
 .hero.slim .in{padding-bottom:14px}.hero.slim+.wrap{padding-top:10px}
+.pin3.deco{background:#F4F1EC;color:#8A8F96;border-color:#E3DDD3;font-weight:500;pointer-events:none}.pin3.deco::after{background:#D9D2C6}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -427,26 +433,20 @@ const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 
 /* ---------- data (sample) ---------- */
 const FS={vc:'Video call',tv:'TV screen',wb:'Whiteboard',pj:'Projector',ph:'Conf. phone'};
-const KINDS=['Meeting room','Conference','Interview','Hub','VIP lounge','Combined room'];
-/* Level 13 layout (drawing S02-L13-01). C-rooms are two rooms with the movable partition open. */
+const KINDS=['Meeting room','Conference','Interview','Combined room'];
+/* Plaza OSK Meeting Room Level 13: rooms 1-11, and 12-16 with movable partitions open */
 const ROOMS=[
- {id:'R01',name:'Meeting Room 1',short:'MR 1',kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true},
- {id:'R02',name:'Meeting Room 2',short:'MR 2',kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true},
- {id:'R03',name:'Meeting Room 3',short:'MR 3',kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true},
- {id:'R04',name:'Meeting Room 4',short:'MR 4',kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true},
- {id:'R05',name:'Meeting Room 5',short:'MR 5',kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true},
- {id:'R06',name:'Meeting Room 6',short:'MR 6',kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true},
- {id:'R07',name:'8-Pax Room 1',short:'8P 1',kind:'Meeting room',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
- {id:'R08',name:'8-Pax Room 2',short:'8P 2',kind:'Meeting room',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
- {id:'R09',name:'16-Pax Room',short:'16P',kind:'Conference',cap:16,fac:['vc','tv','wb','ph'],rate:180,on:true},
- {id:'R10',name:'Interview Room 1',short:'IR 1',kind:'Interview',cap:4,fac:['tv'],rate:40,on:true},
- {id:'R11',name:'Hub Room',short:'Hub',kind:'Hub',cap:8,fac:['vc','tv'],rate:90,on:true},
- {id:'R12',name:'Interview Room 2',short:'IR 2',kind:'Interview',cap:4,fac:['tv'],rate:40,on:false},
- {id:'R13',name:'VIP Room',short:'VIP',kind:'VIP lounge',cap:8,fac:['vc','tv'],rate:250,on:true},
- {id:'C12',name:'Meeting Room 1 + 2',short:'MR 1+2',kind:'Combined room',cap:20,fac:['vc','tv','wb'],rate:190,on:true,parts:['R01','R02']},
- {id:'C34',name:'Meeting Room 3 + 4',short:'MR 3+4',kind:'Combined room',cap:20,fac:['vc','tv','wb'],rate:190,on:true,parts:['R03','R04']},
- {id:'C56',name:'Meeting Room 5 + 6',short:'MR 5+6',kind:'Combined room',cap:20,fac:['vc','tv','wb'],rate:190,on:true,parts:['R05','R06']},
- {id:'C78',name:'8-Pax Room 1 + 2',short:'8P 1+2',kind:'Combined room',cap:16,fac:['vc','tv','wb'],rate:150,on:true,parts:['R07','R08']}];
+ ...[1,2,3,4,5,6].map(n=>({id:'R'+pad(n),name:'Room '+n,short:'Room '+n,kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true})),
+ {id:'R07',name:'Room 7',short:'Room 7',kind:'Meeting room',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
+ {id:'R08',name:'Room 8',short:'Room 8',kind:'Meeting room',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
+ {id:'R09',name:'Room 9',short:'Room 9',kind:'Conference',cap:16,fac:['vc','tv','wb','ph'],rate:180,on:true},
+ {id:'R10',name:'Room 10',short:'Room 10',kind:'Interview',cap:4,fac:['tv'],rate:40,on:false},
+ {id:'R11',name:'Room 11',short:'Room 11',kind:'Interview',cap:4,fac:['tv'],rate:40,on:true},
+ {id:'C12',name:'Room 1 & 2',short:'Room 1 & 2',kind:'Combined room',cap:20,fac:['vc','tv','wb'],rate:190,on:true,parts:['R01','R02']},
+ {id:'C13',name:'Room 7 & 8',short:'Room 7 & 8',kind:'Combined room',cap:16,fac:['vc','tv','wb'],rate:150,on:true,parts:['R07','R08']},
+ {id:'C14',name:'Room 7 & 9',short:'Room 7 & 9',kind:'Combined room',cap:24,fac:['vc','tv','wb','ph'],rate:240,on:true,parts:['R07','R09']},
+ {id:'C15',name:'Room 8 & 9',short:'Room 8 & 9',kind:'Combined room',cap:24,fac:['vc','tv','wb','ph'],rate:240,on:true,parts:['R08','R09']},
+ {id:'C16',name:'Room 7, 8 & 9',short:'Room 7, 8 & 9',kind:'Combined room',cap:32,fac:['vc','tv','wb','ph'],rate:300,on:true,parts:['R07','R08','R09']}];
 const DEPTS=['Property','Construction','Financial Services','Hospitality','Industries','Group Finance','Human Resources','IT','Legal & Secretarial'];
 const SET={open:8,close:18,weekends:false,advance:14,maxDur:540,staffApproval:true,extApproval:true,cancelHrs:24,
  blocked:[{d:iso(new Date(TODAY.getFullYear(),11,25)),why:'Christmas Day'},{d:iso(new Date(TODAY.getFullYear()+1,0,1)),why:"New Year's Day"}]};
@@ -534,8 +534,8 @@ function timeline(ds,mode){
  let h=`<div class="tl" style="--n:${n}"><div class="tlh"><span></span><div class="tlhours">`;
  for(let t=o;t<=c;t+=60)h+=`<span style="left:${pc(t)}">${hm(t)}</span>`;
  h+='</div></div>';
- PHYS().forEach(r=>{const cb=comboOf(r.id)[0];
-  h+=`<div class="tlr"><div class="tln"><b>${esc(r.name)}</b><small>${r.cap} pax${cb?' · joins '+cb.parts.filter(p=>p!=r.id).map(p=>esc(room(p).short)).join(', '):' · '+esc(r.kind)}</small></div><div class="tlt">`;
+ PHYS().forEach(r=>{const jn=[...new Set(comboOf(r.id).flatMap(c=>c.parts))].filter(p=>p!=r.id).map(p=>room(p).short.replace('Room ',''));
+  h+=`<div class="tlr"><div class="tln"><b>${esc(r.name)}</b><small>${r.cap} pax${jn.length?' · joins '+esc(jn.join(', ')):' · '+esc(r.kind)}</small></div><div class="tlt">`;
   for(let t=o;t<c;t+=30){const free=mode!='a'&&r.on&&!cl&&!(isT&&t+30<=nm)&&!clash(r.id,ds,t,t+30);
    h+=free?`<button class="c" data-act="avslot" data-v="${r.id}|${t}" aria-label="Book ${esc(r.name)} at ${hm(t)}"></button>`:'<span class="c"></span>'}
   if(!r.on)h+='<div class="tlx">Under maintenance</div>';
@@ -562,8 +562,11 @@ const pg=(pts,f,x='')=>`<polygon points="${pts.map(p=>P(...p)).join(' ')}" fill=
 const box=(x0,y0,x1,y1,z0,h,t,sx,sy)=>pg([[x1,y0,z0],[x1,y1,z0],[x1,y1,z0+h],[x1,y0,z0+h]],sx)+pg([[x0,y1,z0],[x1,y1,z0],[x1,y1,z0+h],[x0,y1,z0+h]],sy)+pg([[x0,y0,z0+h],[x1,y0,z0+h],[x1,y1,z0+h],[x0,y1,z0+h]],t);
 /* plan units ≈ 5px of drawing S02-L13-01; x runs east along the window wall, y runs south to the lift core */
 const LAY={R01:[0,0,23,26],R02:[23,0,46,26],R03:[46,0,68,26],R04:[68,0,92,26],R05:[92,0,115,26],R06:[115,0,131,26],
- R13:[50,35,83,61],R07:[96,35,116,59],R08:[116,35,137,59],R10:[40,68,51,80],R11:[58,66,81,80],R12:[86,66,96,80],R09:[96,62,140,81]};
-const OPW={R02:1,R04:1,R06:1,R08:1};/* rooms whose west wall is the movable partition */
+ R08:[96,35,116,59],R07:[116,35,137,59],R09:[96,59,140,81],R11:[40,68,51,80],R10:[86,66,96,80]};
+/* drawn on the plan but not bookable */
+const DLAY={VIP:[50,35,83,61],HUB:[58,66,81,80]};
+const DECO={VIP:{id:'VIP',name:'VIP Room',short:'VIP Room',kind:'VIP lounge',cap:8,fac:['tv'],on:true},HUB:{id:'HUB',name:'Hub Room',short:'Hub Room',kind:'Hub',cap:6,fac:['tv'],on:true}};
+const OPW={R02:1,R07:1},OPY={R09:1};/* movable partitions: west wall (Room 1|2, Room 8|7) and north wall (Room 7, 8 | 9) */
 const WH=6;
 const SHIRT=['#FF8FAB','#4CC9F0','#FFC857','#7BD389','#B892FF','#FF9F68','#2B3442'],SKIN=['#F1C9A5','#D9A57A','#B57E57','#8C5A3C'];
 const person=(a,b,z,i)=>{const[X,Y]=PP(a,b,z);return `<path d="M${(X-4.4).toFixed(1)} ${(Y+1).toFixed(1)}q0-11.5 4.4-11.5q4.4 0 4.4 11.5z" fill="${SHIRT[i%7]}"/><circle cx="${X.toFixed(1)}" cy="${(Y-13.4).toFixed(1)}" r="3.5" fill="${SKIN[(i*3)%4]}"/>`};
@@ -594,14 +597,15 @@ function roomG(r,[x0,y0,x1,y1],o={}){
   fur=far+fp+box(tx0,ty0,tx1,ty1,0,4,'#D3A96F','#B68A51','#A87E48')+pg([[tx0,ty0,4],[tx1,ty0,4],[tx1,ty0+.9,4],[tx0,ty0+.9,4]],'#E2BE8A')+near+np}
  const glass=' stroke="rgba(140,165,175,.7)" stroke-width="1"';
  const lit=o.st=='busy'?pg([[x0+1,y0+1,.05],[x1-1,y0+1,.05],[x1-1,y1-1,.05],[x0+1,y1-1,.05]],'#F6C27A',' class="lit"'):'';
- const xw=o.open?'':o.op?box(x0,y0,x0+.7,y1,0,WH,'#E8CFA6','#C9A06A','#D9B886'):box(x0,y0,x0+.7,y1,0,WH,'#FFFFFF','#E9E1D5','#F6F1E9');
- return pg([[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]],isOn(r)?'#EFE6D9':'#E6E3DE',' class="fl" stroke="#E0D3C0"')
-  +lit+box(x0,y0,x1,y0+.7,0,WH,'#FFFFFF','#E9E1D5','#F6F1E9')+xw+scr+(scr?tv(r,o,ax,x0,y0,mx,my):'')+fur
+ const xw=(o.open||o.openX)?'':o.op?box(x0,y0,x0+.7,y1,0,WH,'#E8CFA6','#C9A06A','#D9B886'):box(x0,y0,x0+.7,y1,0,WH,'#FFFFFF','#E9E1D5','#F6F1E9');
+ return pg([[x0,y0,0],[x1,y0,0],[x1,y1,0],[x0,y1,0]],(o.deco||isOn(r))?'#EFE6D9':'#E6E3DE',' class="fl" stroke="#E0D3C0"')
+  +lit+(o.openY?'':o.opy?box(x0,y0,x1,y0+.7,0,WH,'#E8CFA6','#C9A06A','#D9B886'):box(x0,y0,x1,y0+.7,0,WH,'#FFFFFF','#E9E1D5','#F6F1E9'))+xw+scr+(scr?tv(r,o,ax,x0,y0,mx,my):'')+fur
   +pg([[x0,y1,0],[x1,y1,0],[x1,y1,WH],[x0,y1,WH]],'rgba(196,218,224,.26)',glass)+pg([[x1,y0,0],[x1,y1,0],[x1,y1,WH],[x1,y0,WH]],'rgba(196,218,224,.26)',glass)}
 const plant=(x,y)=>{const[a,b]=PP(x+1,y+1,6);return box(x,y,x+2,y+2,0,2.4,'#B89A74','#9C7F5B','#A88A64')+`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(K*2.6).toFixed(1)}" fill="#8DB497"/><circle cx="${(a-3).toFixed(1)}" cy="${(b-3).toFixed(1)}" r="${(K*1.3).toFixed(1)}" fill="#A9CBB1"/>`};
 function miniSvg(r){const ps=PH(r).filter(p=>LAY[p]),bs=ps.map(p=>LAY[p]);
  const[X0,Y0,X1,Y1]=bs.length?[Math.min(...bs.map(b=>b[0])),Math.min(...bs.map(b=>b[1])),Math.max(...bs.map(b=>b[2])),Math.max(...bs.map(b=>b[3]))]:[0,0,24,20],w=X1-X0,d=Y1-Y0;
- const g=bs.length?ps.map((p,i)=>{const b=LAY[p];return roomG(room(p),[b[0]-X0,b[1]-Y0,b[2]-X0,b[3]-Y0],{open:i>0})}).join(''):roomG(r,[0,0,w,d]);
+ const touch=(b,k)=>bs.some(c=>c!==b&&(k?Math.abs(c[3]-b[1])<.01&&c[0]<b[2]&&c[2]>b[0]:Math.abs(c[2]-b[0])<.01&&c[1]<b[3]&&c[3]>b[1]));
+ const g=bs.length?ps.map(p=>{const b=LAY[p];return roomG(room(p),[b[0]-X0,b[1]-Y0,b[2]-X0,b[3]-Y0],{openX:touch(b,0),openY:touch(b,1)})}).join(''):roomG(r,[0,0,w,d]);
  const xs=[PP(0,d)[0],PP(w,0)[0]],y1s=PP(0,0,WH+1)[1],y2s=PP(w,d,-2)[1],p=8;
  return `<svg viewBox="${(xs[0]-p).toFixed(0)} ${(y1s-p).toFixed(0)} ${(xs[1]-xs[0]+2*p).toFixed(0)} ${(y2s-y1s+2*p).toFixed(0)}" aria-hidden="true">${box(0,0,w,d,-2,2,'#FFFFFF','#D9CCB8','#E5DACA')}${g}</svg>`}
 
@@ -622,7 +626,8 @@ function planSvg(){const c=liveCtx(),it=[],add=(b,s)=>it.push([(b[0]+b[1]+b[2]+b
  const rtab=(x,y)=>add([x-4,y-4,x+4,y+4],seat(x,y-3.6)+seat(x-3.6,y)+bx([x-2,y-2,x+2,y+2],3,wood)+seat(x+3.6,y)+seat(x,y+3.6));
  let h=box(0,0,140,82,-3,3,'#FFFFFF','#D9CCB8','#E5DACA')+pg([[24,80.6,0],[33,80.6,0],[33,82,0],[24,82,0]],'#C9A06A');
  Object.keys(LAY).forEach((id,i)=>{const r=room(id);if(!r)return;
-  add(LAY[id],`<g class="rm${S.pv==id?' sel':''}" data-act="plan" data-v="${id}" tabindex="0" role="button" aria-label="${esc(r.name)}, ${r.cap} seats, ${roomNow(r,c).t}" style="--d:${(.15+i*.06).toFixed(2)}s">${(n=>roomG(r,LAY[id],{op:!!OPW[id],st:n.k,pax:n.pax}))(roomNow(r,c))}</g>`)});
+  add(LAY[id],`<g class="rm${S.pv==id?' sel':''}" data-act="plan" data-v="${id}" tabindex="0" role="button" aria-label="${esc(r.name)}, ${r.cap} seats, ${roomNow(r,c).t}" style="--d:${(.15+i*.06).toFixed(2)}s">${(n=>roomG(r,LAY[id],{op:!!OPW[id],opy:!!OPY[id],st:n.k,pax:n.pax}))(roomNow(r,c))}</g>`)});
+ Object.entries(DLAY).forEach(([id,b])=>add(b,`<g>${roomG(DECO[id],b,{deco:1})}</g>`));
  put([131,0,140,26],WH,core);put([39,35,49,46],WH,pod);put([89,35,96,52],WH,pod);put([40,49,48,53],3.4,wood);
  put([2,37,14,41],2.6,soft);put([2,41,6,50],2.6,soft);put([21,37,31,40],3.6,wood);put([28,46,33,62],2.6,soft);
  rtab(12,57);rtab(12,68);rtab(22,62);
@@ -630,6 +635,7 @@ function planSvg(){const c=liveCtx(),it=[],add=(b,s)=>it.push([(b[0]+b[1]+b[2]+b
  it.sort((a,b)=>a[0]-b[0]).forEach(x=>h+=x[1]);
  h+=T(14,44,7,'Breakout area')+T(30,76,0,'Waiting lounge');
 
+ Object.entries(DLAY).forEach(([id,b])=>h+=T((b[0]+b[2])/2,(b[1]+b[3])/2,WH+3,esc(DECO[id].name),13));
  Object.keys(LAY).forEach(id=>{const r=room(id);if(!r)return;const[x0,y0,x1,y1]=LAY[id],mx=(x0+x1)/2,my=(y0+y1)/2,[ax_,ay_]=PP(mx,my,WH),[X,Y]=PP(mx,my,WH+12),s=roomNow(r,c),lb=r.short||r.name,w=lb.length*9.6+40,sel=S.pv==id;
   h+=`<g class="pin" data-act="plan" data-v="${id}" style="cursor:pointer"><line x1="${ax_.toFixed(0)}" y1="${ay_.toFixed(0)}" x2="${X.toFixed(0)}" y2="${Y.toFixed(0)}" stroke="${sel?'#8A6436':'#BFAF98'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
   <g class="pb" data-x="${X.toFixed(1)}" data-y="${Y.toFixed(1)}" transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) scale(${Math.min(1,VB[2]/VB0[2]).toFixed(3)})"><rect x="${(-w/2).toFixed(0)}" y="-15" width="${w.toFixed(0)}" height="30" rx="15" fill="${sel?'#8A6436':'#fff'}" stroke="${sel?'#8A6436':'#E3D7C6'}"/>
@@ -665,10 +671,10 @@ addEventListener('click',e=>{if(PZ.moved&&e.target.closest?.('#plan')){PZ.moved=
 document.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey)||!e.target.closest?.('#plan'))return;e.preventDefault();cancelAnimationFrame(vbRaf);const[X,Y]=toSvg(VB,e.clientX,e.clientY);setVB(zoomAt(VB,Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.006),X,Y))},{passive:false});
 document.addEventListener('dblclick',e=>{if(!e.target.closest?.('#plan')||e.target.closest('.pin,.rm'))return;const[X,Y]=toSvg(VB,e.clientX,e.clientY);flyVB(zoomAt(VB,.6,X,Y))});
 function pinfo(){const r=room(S.pv);if(!r||!LAY[r.id])return'';
- const s=roomNow(r,liveCtx()),cb=comboOf(r.id)[0];
+ const s=roomNow(r,liveCtx()),cbs=comboOf(r.id);
  return `<button class="pclose" data-act="pclose" aria-label="Close room details">×</button><h3>${esc(r.name)}</h3><p>${esc(r.kind)} · ${r.cap} seats · ${r.fac.map(f=>FS[f]).join(', ')}</p><div class="st ${s.res?'res':s.k}"><i></i>${s.t}</div>
- ${cb?`<p style="margin:10px 0 0;color:var(--ink)">Movable partition: opens into <b>${esc(cb.name)}</b>, ${cb.cap} seats.</p>`:''}
- <div class="ctas" style="margin-top:14px;align-items:center"><button class="btn pri" data-act="bookroom" data-v="${r.id}" ${isOn(r)?'':'disabled'}>Book ${esc(r.short||r.name)}</button>${cb?`<button class="btn wh" data-act="bookroom" data-v="${cb.id}" ${isOn(cb)?'':'disabled'}>Book ${esc(cb.short)}</button>`:''}<span class="ty">${ROLE=='s'?'Free for staff':RM(r.rate)+' per hour'}</span></div>`}
+ ${cbs.length?`<p style="margin:10px 0 4px;color:var(--ink)">Movable partition: also bookable as</p><div class="acts">${cbs.map(cb=>`<button class="btn wh sm" data-act="bookroom" data-v="${cb.id}" ${isOn(cb)?'':'disabled'}>${esc(cb.name)} · ${cb.cap}</button>`).join('')}</div>`:''}
+ <div class="ctas" style="margin-top:14px;align-items:center"><button class="btn pri" data-act="bookroom" data-v="${r.id}" ${isOn(r)?'':'disabled'}>Book ${esc(r.short||r.name)}</button><span class="ty">${ROLE=='s'?'Free for staff':RM(r.rate)+' per hour'}</span></div>`}
 /* ---------- 3D floor plan: three.js on WebGL2. The SVG plan above is the fallback when WebGL2 or the library is unavailable. ---------- */
 const T3={st:'',rooms:{},hov:null};
 const P3=(x,y)=>[x-70,y-41];
@@ -698,6 +704,7 @@ function drawTV(s,now){const g=s.ctx,W=320,H=180,F='Inter,system-ui,sans-serif';
  }else if(s.mode=='free'){g.fillStyle='#FFF4E0';g.fillRect(0,0,W,H);g.fillStyle='#FFD6A5';g.beginPath();g.arc(286,22,62,0,Math.PI*2);g.fill();
   g.fillStyle='#BDE0FE';g.beginPath();g.arc(24,166,50,0,Math.PI*2);g.fill();g.fillStyle='#2FBF71';g.beginPath();g.arc(160,40,9,0,Math.PI*2);g.fill();
   g.fillStyle='#FF7A59';g.font=`700 54px ${F}`;g.fillText(s.r.short||s.r.name,160,112);g.fillStyle='#2F7D55';g.font=`600 26px ${F}`;g.fillText('Available',160,150);
+ }else if(s.mode=='deco'){g.fillStyle='#F4F6FA';g.fillRect(0,0,W,H);g.fillStyle='#BDE0FE';g.beginPath();g.arc(286,22,62,0,Math.PI*2);g.fill();g.fillStyle='#2B3442';g.font=`700 44px ${F}`;g.fillText(s.r.name,160,104)
  }else{g.fillStyle='#EEF0F2';g.fillRect(0,0,W,H);g.fillStyle='#8A9099';g.font=`600 26px ${F}`;g.fillText('Under maintenance',160,100)}
  s.tex.needsUpdate=true}
 function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement.legacyMode=false;
@@ -735,10 +742,10 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
  const glowTex=hz=>{const c=document.createElement('canvas');c.width=hz?64:8;c.height=hz?8:64;const x=c.getContext('2d'),g=hz?x.createLinearGradient(0,0,64,0):x.createLinearGradient(0,0,0,64);
   [[0,0],[.3,.35],[.46,.95],[.5,1],[.54,.95],[.7,.35],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);return new T.CanvasTexture(c)};
  const gtV=glowTex(0),gtH=glowTex(1);
- const ents=Object.entries(LAY),groups=[];
- ents.forEach(([id,bb],i)=>{const r=room(id);if(!r)return;const[x0,y0,x1,y1]=bb,g=new T.Group();g.userData.id=id;sc.add(g);groups.push(g);
+ const ents=Object.entries({...LAY,...DLAY}),groups=[];
+ ents.forEach(([id,bb],i)=>{const deco=!!DECO[id],r=deco?DECO[id]:room(id);if(!r)return;const[x0,y0,x1,y1]=bb,g=new T.Group();sc.add(g);if(!deco){g.userData.id=id;groups.push(g)}
   const fm=new T.MeshStandardMaterial({color:'#EFE6D9',roughness:.9});blk(g,x0+.25,y0+.25,x1-.25,y1-.25,0,.3,fm,false);
-  blk(g,x0,y0,x1,y0+.5,0,WH3,M.wall);
+  blk(g,x0,y0,x1,y0+.5,0,WH3,OPY[id]?M.part:M.wall);
   if(OPW[id])blk(g,x0,y0+.5,x0+.6,y1,0,WH3,M.part,false);else blk(g,x0,y0+.5,x0+.4,y1,0,WH3,M.frost,false);
   const nbX=ents.some(([k,c])=>k!=id&&Math.abs(c[0]-x1)<.01&&c[1]<y1&&c[3]>y0),nbY=ents.some(([k,c])=>k!=id&&Math.abs(c[1]-y1)<.01&&c[0]<x1&&c[2]>x0);
   if(!nbX){blk(g,x1-.3,y0,x1,y1,0,WH3,M.glass,false);blk(g,x1-.45,y0,x1+.1,y1,WH3,.35,M.frame,false)}
@@ -768,8 +775,9 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
    const m=new T.Mesh(new T.PlaneGeometry(hz?len:GW,hz?GW:len),hz?gm[0]:gm[1]);m.rotation.x=-Math.PI/2;const[px,pz]=P3((a+c)/2,(b+d)/2);m.position.set(px,WH3+.5,pz);m.renderOrder=10;glow.add(m)});
   glow.visible=false;g.add(glow);
   const dyn=new T.Group();g.add(dyn);
-  const pin=document.createElement('button');pin.className='pin3';pin.dataset.act='plan';pin.dataset.v=id;pin.innerHTML=`<i></i>${esc(r.short||r.name)}`;pinsEl.append(pin);
-  T3.rooms[id]={g,fm,dyn,lit,scr,seats,pin,glow,gm,key:'',i,pos:new T.Vector3(la,WH3+4,lb)}});
+  const pin=document.createElement(deco?'span':'button');pin.className=deco?'pin3 deco':'pin3';if(!deco){pin.dataset.act='plan';pin.dataset.v=id}pin.innerHTML=deco?esc(r.name):`<i></i>${esc(r.short||r.name)}`;pinsEl.append(pin);
+  if(deco&&scr){scr.mode='deco';drawTV(scr,0)}
+  T3.rooms[id]={g,fm,dyn,lit,scr,seats,pin,glow,gm,deco,key:'',i,pos:new T.Vector3(la,WH3+4,lb)}});
  /* the rest of the floor */
  blk(sc,131,0,140,26,0,WH3,M.core);
  [[39,35,49,46],[89,35,96,52]].forEach(([a,b,c,d])=>{blk(sc,a,b,c,d,0,WH3,M.glass,false);[[a,b,c,b+.4],[a,d-.4,c,d],[a,b,a+.4,d],[c-.4,b,c,d]].forEach(e=>blk(sc,...e,WH3,.35,M.frame,false));blk(sc,a+2,b+2,c-2,b+4.5,0,2.4,M.fab)});
@@ -806,7 +814,7 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
  T3.zoom=f=>{C.tR=clampR(C.tR*f);C.last=performance.now()};
  T3.reset=()=>{C.tT.set(0,0,2);C.tR=258;C.tAz=C.base=.72;C.tEl=.66;C.last=performance.now()};
  T3.top=false;T3.gl=0;
- T3.setTop=on=>{T3.top=on;const k=Math.round(C.tAz/(2*Math.PI))*2*Math.PI;C.last=performance.now();
+ T3.setTop=on=>{T3.top=on;T3.usedTop=true;document.querySelectorAll('.ztop').forEach(b=>b.classList.add('used'));const k=Math.round(C.tAz/(2*Math.PI))*2*Math.PI;C.last=performance.now();
   if(on){C.tAz=k;C.tEl=1.5;C.tR=Math.min(C.tR,236);if(C.tR>200)C.tT.set(0,0,0)}else{C.tAz=C.base=k+.72;C.tEl=.66;C.tR=258;C.tT.set(0,0,2)}
   cv.style.touchAction=on?'none':'pan-y';document.querySelectorAll('[data-act=ztop]').forEach(b=>b.setAttribute('aria-pressed',on))};
  T3.focus=id=>{const o=T3.rooms[id];if(!o)return;C.tT.set(o.pos.x,1.5,o.pos.z);C.tR=Math.min(C.tR,118);C.base=C.tAz;C.last=performance.now()};
@@ -838,7 +846,7 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
   const busyTV=!red&&now-lastTV>120;if(busyTV)lastTV=now;
   Object.values(T3.rooms).forEach(o=>{
    if(!red){const k=Math.min(1,Math.max(0,(now-t0-150-o.i*70)/750));o.g.position.y=28*Math.pow(1-k,3)}
-   o.glow.visible=T3.gl>.02;if(o.glow.visible){const op=T3.gl*(red?.85:.68+.24*Math.sin(now*.0032+o.i*.9));o.gm[0].opacity=o.gm[1].opacity=op}
+   o.glow.visible=!o.deco&&T3.gl>.02;if(o.glow.visible){const op=T3.gl*(red?.85:.68+.24*Math.sin(now*.0032+o.i*.9));o.gm[0].opacity=o.gm[1].opacity=op}
    if(o.lit.visible)o.lit.material.opacity=red?.2:.14+.1*Math.sin(now*.002+o.i);
    if(busyTV&&o.scr?.mode=='busy')drawTV(o.scr,now)});
   R.render(sc,cam);
@@ -851,9 +859,9 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
  new IntersectionObserver(es=>{T3.vis=es[0].isIntersecting;T3.start()}).observe(box);
  T3.box=box;T3.person=person;T3.cv=cv;
  document.fonts?.ready.then(()=>Object.values(T3.rooms).forEach(o=>o.scr&&drawTV(o.scr,performance.now())))}
-function paint3D(){Object.entries(T3.rooms).forEach(([id,o])=>{const r=room(id);o.fm.color.set(!isOn(r)?'#E2DFDA':S.pv==id?'#EBC995':T3.hov==id?'#F5E2C5':'#EFE6D9')})}
+function paint3D(){Object.entries(T3.rooms).forEach(([id,o])=>{if(o.deco)return;const r=room(id);o.fm.color.set(!isOn(r)?'#E2DFDA':S.pv==id?'#EBC995':T3.hov==id?'#F5E2C5':'#EFE6D9')})}
 function update3D(){const c=liveCtx();
- Object.entries(T3.rooms).forEach(([id,o])=>{const r=room(id),st=roomNow(r,c),key=st.k+':'+(st.pax||0);
+ Object.entries(T3.rooms).forEach(([id,o])=>{if(o.deco)return;const r=room(id),st=roomNow(r,c),key=st.k+':'+(st.pax||0);
   if(o.key!=key){o.key=key;o.dyn.clear();o.lit.visible=st.k=='busy';
    if(st.k=='busy'){const n=Math.min(st.pax||Math.ceil(r.cap*.6),o.seats.length);
     for(let i=0;i<n;i++){const s=o.seats[i],p=T3.person(i*13+o.i*7+3),[a,b]=P3(s.x,s.y);p.position.set(a,s.dy,b);p.rotation.y=s.rot;o.dyn.add(p)}}
@@ -917,10 +925,10 @@ function vBook(){
    <li><span><b>Screens and video calls</b><span>${PHYS().filter(r=>r.fac.includes('vc')).length} rooms have video conferencing; every room has a screen.</span></span></li>
    <li><span><b>A waiting lounge</b><span>Check in at the Level 13 concierge and wait in the lounge.</span></span></li></ol></div>`;
  $('#view').innerHTML=`<section class="vh">${sky()}<div class="vin"><div class="copy">${copy}</div>
-  <div class="planbox"><div class="pcap"><span class="live"><i></i>${free} of ${on.length} rooms free · ${c.label}</span><span class="legend" style="margin:0"><span class="st free"><i></i>Free</span><span class="st busy"><i></i>In use</span><span class="st res"><i></i>Reserved</span><span class="st off"><i></i>Maintenance</span><span class="st op"><i></i>Movable partition</span><span style="color:var(--mute)">· Drag to turn, scroll to zoom, press T for top view</span></span></div><div id="planwrap"></div><div class="zoom" role="group" aria-label="Floor plan view"><button class="ztop" data-act="ztop" aria-pressed="${!!T3.top}" aria-label="Top view" title="Top view (press T)">Top</button><button id="zin" data-act="zin" aria-label="Zoom in" title="Zoom in (or scroll, or pinch)">+</button><button id="zout" data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zreset" aria-label="Reset view" title="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button></div><div class="pinfo" id="pinfo"></div></div></div></section>
+  <div class="planbox"><div class="pcap"><span class="live"><i></i>${free} of ${on.length} rooms free · ${c.label}</span><span class="legend" style="margin:0"><span class="st free"><i></i>Free</span><span class="st busy"><i></i>In use</span><span class="st res"><i></i>Reserved</span><span class="st off"><i></i>Maintenance</span><span class="st op"><i></i>Movable partition</span><span style="color:var(--mute)">· Drag to turn, scroll to zoom, press T for top view</span></span></div><div id="planwrap"></div><div class="zoom" role="group" aria-label="Floor plan view"><button class="ztop${T3.usedTop?' used':''}" data-act="ztop" aria-pressed="${!!T3.top}" aria-label="Top view" title="Top view (press T)">Top</button><button id="zin" data-act="zin" aria-label="Zoom in" title="Zoom in (or scroll, or pinch)">+</button><button id="zout" data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zreset" aria-label="Reset view" title="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button></div><div class="pinfo" id="pinfo"></div></div></div></section>
  <div class="marq" aria-hidden="true"><div>${mq+mq}</div></div>
  <div class="stats"><div><b>${ph.length}</b><span>meeting rooms</span></div><div><b>${Math.min(...caps)}–${Math.max(...caps)}</b><span>seats per room</span></div>${st?`<div><b>${ROOMS.filter(r=>r.parts).length}</b><span>combined layouts</span></div>`:`<div><b>${RM(Math.min(...rates))}</b><span>per hour, from</span></div>`}<div><b>${hm(SET.open*60)}–${hm(SET.close*60)}</b><span>${SET.weekends?'every day':'Monday to Friday'}</span></div></div>
- <section class="band2" id="rooms"><div class="shd"><div><h2>${ph.length} rooms, one floor</h2><p>Movable partitions join Meeting Rooms 1 + 2, 3 + 4, 5 + 6 and the two 8-Pax Rooms for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
+ <section class="band2" id="rooms"><div class="shd"><div><h2>${ph.length} rooms, one floor</h2><p>Movable partitions join Room 1 &amp; 2, and Rooms 7, 8 and 9 in any combination, for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
   <div class="gnav"><button data-act="gal" data-v="-1" aria-label="Previous rooms">‹</button><button data-act="gal" data-v="1" aria-label="Next rooms">›</button></div></div><div class="gal" id="gal"></div></section>
  <section class="bkband" id="booking"><div class="band2" id="bk"></div></section>
  <section class="band2"><div class="how">${st?stepsStaff+nextCard:stepsGuest+incl}</div>
