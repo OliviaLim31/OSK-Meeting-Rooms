@@ -392,24 +392,6 @@ td small{display:block;color:var(--mute);font-size:13px}
 .qb{color:var(--gold2);font-weight:600;font-size:16px;margin:-4px 0 14px}
 .hero.slim .in{padding-bottom:14px}.hero.slim+.wrap{padding-top:10px}
 .pin3.deco{background:#F4F1EC;color:#8A8F96;border-color:#E3DDD3;font-weight:500;pointer-events:none}.pin3.deco::after{background:#D9D2C6}
-/* staff booking */
-.scard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 1px 2px #5a40200d}
-.sctl{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;margin-bottom:8px}.sf{display:grid;gap:8px}.sdate{flex:1 1 100%}.sl{font-size:13px;font-weight:600;color:var(--mute)}
-.sctl .dates{padding-bottom:4px}.sctl .date{width:64px;padding:6px 0}.sctl .date b{font-size:20px}
-.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;height:42px}
-.step button{width:44px;height:42px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--ink)}.step button:disabled{opacity:.35;cursor:not-allowed}.step button:hover:not(:disabled){background:var(--goldbg)}
-.step b{min-width:46px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
-.lg.sfree{background:#EAF7EF;border-color:#BFE3CD}
-.sg{min-width:820px}.sgh,.sgr{display:grid;grid-template-columns:140px repeat(var(--n),minmax(0,1fr));align-items:center}
-.sgh{position:sticky;top:0}.sgh span{grid-column:span 2;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;padding:0 0 4px 2px}.sgh span:first-child{grid-column:span 1}
-.sgr{border-top:1px solid #F1ECE4}.sgn{padding:4px 10px 4px 0;line-height:1.2}.sgn b{display:block;font-size:14px}.sgn small{font-size:13px;color:var(--mute)}
-.sc{display:block;height:32px;margin:3px 1px;border-radius:5px;border:1px solid #BFE3CD;background:#EAF7EF;padding:0;cursor:pointer}
-.sgr .sc:nth-child(2n){margin-left:3px}
-button.sc:hover{background:#CDEFD9;border-color:#2F9E63}
-.sc.bk{background:repeating-linear-gradient(135deg,#E6E0D6 0 4px,#F3EFE9 4px 8px);border-color:#E3DDD3}.sc.no{background:#F5F3F0;border-color:#EEEAE4}
-.sc.on,button.sc.on:hover{background:var(--gold2);border-color:var(--gold2)}
-.sbar{position:sticky;bottom:12px;z-index:5;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px #5a40201f;margin-top:14px}
-.sbsum{flex:1 1 260px;font-size:15px}.sbsum.mute{color:var(--mute)}.sbar input{flex:1 1 220px;width:auto}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -960,39 +942,7 @@ function renderGal(){const g=$('#gal');if(!g)return;
  <div class="gb"><h3>${esc(r.name)}<span>${r.cap} seats</span></h3><div class="fac">${r.fac.map(f=>`<i>${FS[f]}</i>`).join('')}</div>
  <div class="gp"><span>${ROLE=='s'?'<b>Free</b> for OSK staff':`<b>${RM(r.rate)}</b> per hour`}</span><button class="btn pri sm" data-act="bookroom" data-v="${r.id}" ${isOn(r)?'':'disabled'}>Book</button></div></div></article>`).join('')}
 
-/* staff booking: everything on one screen - pick a day, people and length, tap a free box, add a title */
-const sMin=ds=>{const o=SET.open*60;return ds==tISO?Math.max(o,Math.ceil(nowMin()/30)*30):o};
-function sSpan(){const r=room(S.sr);if(!r||S.qs==null)return 0;let n=Math.min(S.dur,SET.close*60-S.qs);while(n>0&&slotState(r.id,S.date,S.qs,n)!='ok')n-=30;return n}
-function renderBkStaff(bk){
- if(!S.date||closed(S.date))S.date=firstOpen();
- const o=SET.open*60,c=SET.close*60,pax=S.qp||4,maxCap=Math.max(...ROOMS.map(r=>r.cap)),durs=[30,60,90,120,180,240].filter(d=>d<=SET.maxDur);if(!durs.includes(S.dur))S.dur=60;
- const rows=ROOMS.filter(r=>isOn(r)&&r.cap>=pax).sort((a,b)=>(!!a.parts-!!b.parts)||a.cap-b.cap||a.id.localeCompare(b.id)),hid=ROOMS.filter(r=>isOn(r)&&r.cap<pax).length;
- if(S.sr&&!rows.some(r=>r.id==S.sr))S.sr=null;
- const span=sSpan();if(!span)S.sr=null;const sr=S.sr&&room(S.sr),ap=SET.staffApproval;
- let g=`<div class="sg" style="--n:${(c-o)/30}"><div class="sgh"><span></span>${Array.from({length:(c-o)/60},(_,i)=>`<span>${hm(o+i*60)}</span>`).join('')}</div>`;
- rows.forEach(r=>{g+=`<div class="sgr"><div class="sgn"><b>${esc(r.name)}</b><small>${r.cap} seats</small></div>`;
-  for(let t=o;t<c;t+=30){const st=slotState(r.id,S.date,t,30),on=sr&&r.id==sr.id&&t>=S.qs&&t<S.qs+span;
-   g+=st=='ok'||on?`<button class="sc${on?' on':''}" data-act="sgpick" data-v="${r.id}|${t}" aria-label="${esc(r.name)}, ${hm(t)}${on?', selected':''}"></button>`:`<span class="sc ${st=='bk'?'bk':'no'}"></span>`}
-  g+='</div>'});
- g+='</div>';
- bk.innerHTML=`<div class="whohd"><div><h2 style="font-size:clamp(30px,3.4vw,44px);line-height:1.05;margin:0 0 8px">Book a room</h2><p style="margin:0;color:var(--mute);font-size:17px">Tap a green box, add a title, done.${ap?' An admin approves each request.':''}</p></div>
- <span class="loc-pill"><b>Staff</b>${esc(ME.name)} · ${esc(ME.sid)}</span></div>
- <div class="scard">
-  <div class="sctl"><div class="sf sdate"><span class="sl">Date</span>${dateStrip(S.date,'sgdate')}</div>
-   <div class="sf"><span class="sl">People</span><div class="step"><button data-act="sgpax" data-v="-1" aria-label="Fewer people" ${pax<=1?'disabled':''}>−</button><b aria-live="polite">${pax}</b><button data-act="sgpax" data-v="1" aria-label="More people" ${pax>=maxCap?'disabled':''}>+</button></div></div>
-   <div class="sf"><span class="sl">How long</span><div class="chips" style="margin:0">${durs.map(d=>`<button class="chip" data-act="sgdur" data-v="${d}" aria-pressed="${d==S.dur}">${durTxt(d)}</button>`).join('')}</div></div></div>
-  <div class="legend" style="margin:6px 0 10px"><span><span class="lg sfree"></span>Free</span><span><span class="lg bk"></span>Booked</span><span><span class="lg sl"></span>Your booking</span>${hid?`<span>· ${hid} smaller room${hid==1?'':'s'} hidden for ${pax} people</span>`:''}</div>
-  <div class="scroll">${rows.length?g:'<p class="empty">No room seats that many people. Lower the number of people.</p>'}</div>
-  <div class="sbar">${sr?`<div class="sbsum"><b>${esc(sr.name)}</b> · ${fmtS(S.date)}, ${hm(S.qs)}–${hm(S.qs+span)} · ${Math.min(pax,sr.cap)} ${pax==1?'person':'people'}${span<S.dur?` <span class="xt">(only ${durTxt(span)} free)</span>`:''}</div>`:'<div class="sbsum mute">Tap a green box to pick the room and start time.</div>'}
-   <input id="sgt" data-f="title" placeholder="Meeting title" aria-label="Meeting title" value="${esc(S.f.title||'')}" ${sr?'':'disabled'}>
-   <button class="btn pri" data-act="sgbook" ${sr?'':'disabled'}>${ap?'Send request':'Book room'}</button></div>
-  <p class="sumerr" id="sgerr" role="alert"></p></div>`;
- const sc=bk.querySelector('.scroll'),first=bk.querySelector('.sc.on')||bk.querySelector('.sgr button.sc');if(sc&&first&&sc.scrollWidth>sc.clientWidth)sc.scrollLeft=Math.max(0,first.offsetLeft-sc.offsetLeft-170)}
-function staffBook(){const r=room(S.sr),i=$('#sgt'),err=$('#sgerr');if(!r||S.qs==null)return;const span=sSpan(),t=(i?.value||'').trim();
- if(!span){S.sr=null;renderBk();$('#sgerr').textContent='Sorry, that time was just taken. Pick another box.';return}
- if(!t){i.classList.add('err');err.textContent='Add a meeting title.';i.focus({preventScroll:true});return}
- S.sr=null;done({room:r.id,date:S.date,start:S.qs,end:S.qs+span,type:'staff',name:ME.name,org:ME.dept,email:ME.email,phone:'',sid:ME.sid,title:t,pax:Math.min(S.qp||4,r.cap),notes:'',amount:0,mine:true,created:Date.now(),status:SET.staffApproval?'pending':'approved'})}
-function renderBk(){const bk=$('#bk');if(!bk)return;if(S.who=='staff')return renderBkStaff(bk);
+function renderBk(){const bk=$('#bk');if(!bk)return;
  if(!S.date||closed(S.date))S.date=firstOpen();
  const g=S.who=='guest',r=room(S.room),list=ROOMS.filter(x=>x.cap>=S.cap&&S.fac.every(f=>x.fac.includes(f)));
  let h=`<div class="whohd"><div><h2 style="font-size:clamp(30px,3.4vw,44px);line-height:1.05;margin:0 0 8px">${g?'Book in under a minute':'Request a room'}</h2><p style="margin:0;color:var(--mute);font-size:17px">${g?'Guests pay online when booking and are confirmed straight away.':SET.staffApproval?'Free for OSK staff. Your request holds the slot until an admin approves it.':'Free for OSK staff, confirmed instantly.'}</p></div>
@@ -1264,14 +1214,7 @@ const H={
  zreset:()=>T3.st=='on'?(T3.top?T3.setTop(true):T3.reset()):flyVB([...VB0]),
  ztop:()=>{if(T3.st=='on')T3.setTop(!T3.top)},
  pclose:()=>{if(S.pv){S.pv=null;renderPlan()}},
- bookroom:v=>{S.pv=null;if(S.who=='staff'){const r=room(v),d=Math.min(S.dur,SET.close*60-sMin(S.date));let t=null;for(let x=sMin(S.date);x+30<=SET.close*60;x+=30)if(slotState(v,S.date,x,Math.min(d,SET.close*60-x))=='ok'){t=x;break}
-  S.qp=Math.min(S.qp||4,r.cap);if(t==null)toast(`${r.name} has no free time left on ${fmtS(S.date)}`);else{S.sr=v;S.qs=t}renderPlan();renderBk();$('#booking')?.scrollIntoView({behavior:'smooth',block:'start'});return}
-  pickRoom(v);$('#st2')?.scrollIntoView({behavior:'smooth',block:'start'})},
- sgdate:v=>{S.date=v;S.sr=null;renderBk()},
- sgdur:v=>{S.dur=+v;renderBk()},
- sgpax:v=>{S.qp=Math.max(1,Math.min(Math.max(...ROOMS.map(r=>r.cap)),(S.qp||4)+(+v)));renderBk()},
- sgpick:v=>{const[id,t]=v.split('|');S.sr=id;S.qs=+t;renderBk();$('#sgt')?.focus({preventScroll:true})},
- sgbook:()=>staffBook(),
+ bookroom:v=>{S.pv=null;pickRoom(v);$('#st2')?.scrollIntoView({behavior:'smooth',block:'start'})},
  scrollto:v=>$('#'+v)?.scrollIntoView({behavior:'smooth',block:'start'}),
  gal:v=>$('#gal')?.scrollBy({left:+v*340,behavior:'smooth'}),
  date:v=>{S.date=v;if(S.start!=null&&slotState(S.room,v,S.start,S.dur)!='ok')S.start=null;renderBk()},
@@ -1279,8 +1222,7 @@ const H={
  slot:v=>{const t=+v,first=S.start==null;if(S.start!=null&&t>S.start&&t<S.start+S.dur)return;S.start=t;renderBk();if(first)$('#st5')?.scrollIntoView({behavior:'smooth',block:'start'})},
  submit:()=>submit(),
  avdate:v=>{AV.date=v;vAvail()},
- avslot:v=>{const[rid,t]=v.split('|');if(ROLE=='s'){S.date=AV.date;S.sr=rid;S.qs=+t;S.qp=Math.min(S.qp||4,room(rid).cap);location.hash='staff';setTimeout(()=>{$('#booking')?.scrollIntoView({block:'start'});$('#sgt')?.focus({preventScroll:true})},80);return}
-  S.room=rid;S.date=AV.date;S.start=+t;
+ avslot:v=>{const[rid,t]=v.split('|');S.room=rid;S.date=AV.date;S.start=+t;
   if(slotState(rid,S.date,S.start,S.dur)!='ok')S.dur=[60,30].find(d=>slotState(rid,S.date,+t,d)=='ok')||30;
   location.hash=ROLE=='s'?'staff':'book';setTimeout(()=>$('#st5')?.scrollIntoView({block:'start'}),60)},
  mtab:v=>{MT=v;vMine()},
@@ -1327,7 +1269,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  const f=H[el.dataset.act];if(!f)return;if(el.tagName!='A')e.preventDefault();f(el.dataset.v)});
 modalEl.addEventListener('click',e=>{if(e.target==modalEl&&!mLock)closeM()});
 addEventListener('keydown',e=>{if((e.key=='t'||e.key=='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&modalEl.hidden&&!e.target.closest?.('input,textarea,select,[contenteditable]')&&T3.st=='on'&&T3.box?.isConnected){e.preventDefault();H.ztop()}});
-addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='sgt'){e.preventDefault();staffBook();return}if(e.key=='Escape'&&!modalEl.hidden&&!mLock)closeM();if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('g[data-act=plan]')){e.preventDefault();H.plan(e.target.dataset.v)}else if(e.key=='Escape'&&modalEl.hidden&&S.pv){S.pv=null;renderPlan()}});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!modalEl.hidden&&!mLock)closeM();if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('g[data-act=plan]')){e.preventDefault();H.plan(e.target.dataset.v)}else if(e.key=='Escape'&&modalEl.hidden&&S.pv){S.pv=null;renderPlan()}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.f){S.f[t.dataset.f]=t.value;t.classList.remove('err');const s=$('#sum');if(s&&t.dataset.f=='pax')s.innerHTML=sum()}
  if(t.dataset.flt=='q'){FLT.q=t.value;fillBooks()}});
