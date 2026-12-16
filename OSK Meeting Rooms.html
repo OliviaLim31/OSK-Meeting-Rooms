@@ -822,7 +822,7 @@ function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement
  T3.reset=()=>{C.tT.set(0,0,2);C.tR=258;C.tAz=C.base=.72;C.tEl=.66;C.last=performance.now()};
  T3.top=false;T3.gl=0;
  T3.setTop=on=>{T3.top=on;T3.usedTop=true;document.querySelectorAll('.ztop').forEach(b=>b.classList.add('used'));const k=Math.round(C.tAz/(2*Math.PI))*2*Math.PI;C.last=performance.now();
-  if(on){C.tAz=k;C.tEl=1.5;C.tR=Math.min(C.tR,236);if(C.tR>200)C.tT.set(0,0,0)}else{C.tAz=C.base=k+.72;C.tEl=.66;C.tR=258;C.tT.set(0,0,2)}
+  if(on){C.tAz=k;C.tEl=1.5;C.tR=240;C.tT.set(0,0,0)}else{C.tAz=C.base=k+.72;C.tEl=.66;C.tR=258;C.tT.set(0,0,2)}
   cv.style.touchAction=on?'none':'pan-y';document.querySelectorAll('[data-act=ztop]').forEach(b=>b.setAttribute('aria-pressed',on))};
  T3.focus=id=>{const o=T3.rooms[id];if(!o)return;C.tT.set(o.pos.x,1.5,o.pos.z);C.tR=Math.min(C.tR,118);C.base=C.tAz;C.last=performance.now()};
  const PT=new Map();let moved=0,sx=0,sy=0,az0=0,el0=0,tx0=0,tz0=0,d0=1,r0=258,hovRaf=0;
