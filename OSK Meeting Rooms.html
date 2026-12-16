@@ -946,11 +946,14 @@ function vBook(){
  <section class="band2"><div class="how">${st?stepsStaff+nextCard:stepsGuest+incl}</div>
   <div class="locb"><div><h3>Address</h3><p>Level 13, Plaza OSK<br>Jalan Ampang, 50450 Kuala Lumpur</p></div>
    <div><h3>Getting here</h3><p>Opposite Ampang Park, a two-minute walk from Ampang Park LRT and MRT.</p></div>
-   <div><h3>On arrival</h3><p>${st?'Meet your guests at the Level 13 concierge. Report room issues to the admin team.':'Take the lift to Level 13 and check in at the concierge with your booking reference.'}</p></div></div></section>`;
+   <div><h3>On arrival</h3><p>${st?'Meet your guests at the Level 13 concierge. Report room issues to the admin team.':'Take the lift to Level 13 and check in at the concierge with your booking reference.'}</p></div></div></section>
+ ${st?'':'<section class="bkband" id="avail"><div class="band2" id="havail"></div></section>'}`;
  load3D();planFirst=true;renderPlan();renderGal();renderBk();renderHomeAvail();
  /* staff: one page - the nav highlights Room availability while the board is in view */
- const bk=$('#havail');if(bk){new IntersectionObserver(es=>{if(ROLE=='s'&&$('#havail'))navOn(es[0].isIntersecting?'staff-availability':'staff')},{rootMargin:'-45% 0px -50% 0px'}).observe($('#booking'))}}
+ const sec=avSec();if(sec){const hs=HOME[ROLE];new IntersectionObserver(es=>{if(HOME[ROLE]===hs&&sec.isConnected)navOn(es[0].isIntersecting?hs[1]:hs[0])},{rootMargin:'-45% 0px -50% 0px'}).observe(sec)}}
 const navOn=h=>document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h));
+const HOME={s:['staff','staff-availability'],v:['book','availability']},avSec=()=>$('#havail')?.closest('section');
+const goHome=(h,sm)=>{navOn(h);h==HOME[ROLE][0]?scrollTo({top:0,behavior:sm?'smooth':'auto'}):avSec()?.scrollIntoView({behavior:sm?'smooth':'auto',block:'start'})};
 function renderGal(){const g=$('#gal');if(!g)return;
  g.innerHTML=ROOMS.map(r=>`<article class="gcard"><div class="gimg">${miniSvg(r)}<span class="tag">${esc(r.kind)}</span>${isOn(r)?'':'<span class="tag off">Under maintenance</span>'}</div>
  <div class="gb"><h3>${esc(r.name)}<span>${r.cap} seats</span></h3><div class="fac">${r.fac.map(f=>`<i>${FS[f]}</i>`).join('')}</div>
@@ -1013,7 +1016,7 @@ function submit(){
  else{b.status=SET.staffApproval?'pending':'approved';done(b)}
 }
 function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
- S.start=null;S.f.title='';S.f.notes='';S.f.pax='';renderBk();renderPlan();
+ S.start=null;S.f.title='';S.f.notes='';S.f.pax='';renderBk();renderPlan();renderHomeAvail();
  modal(`<div class="okic${p?' wait':''}">${p?icoWait:icoOk}</div><h2>${p?'Request sent for approval':'Booking confirmed'}</h2>
  <p>${p?`The slot is held for you. We'll email <b>${esc(b.email)}</b> once an admin approves or declines it.`:`Payment received. Your receipt and calendar invite will be emailed to <b>${esc(b.email)}</b>.`}</p>
  <dl class="rows"><div><dt>Reference</dt><dd><span class="ref">${id}</span></dd></div><div><dt>Room</dt><dd>${esc(r.name)}, Level 13</dd></div><div><dt>Date</dt><dd>${fmtD(b.date)}</dd></div>
@@ -1022,9 +1025,9 @@ function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
 
 /* ---------- STAFF: the home page scrolls straight into room availability; a free box opens a short booking form ---------- */
 function renderHomeAvail(){const el=$('#havail');if(!el)return;if(!AV.date||closed(AV.date))AV.date=firstOpen();
- el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Room availability</h2><p>All ${PHYS().length} rooms on Level 13, with who has booked each room.</p></div></div>
- ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span></div>
- <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,'s')}</div>`}
+ const st=ROLE=='s';el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Room availability</h2><p>All ${PHYS().length} rooms on Level 13${st?', with who has booked each room':' at a glance'}.</p></div></div>
+ ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0">${st?'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
+ <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,st?'s':'v')}</div>`}
 const SB={};
 function staffAsk(id,t,ds,dur){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',pax:Math.min(4,r.cap),dur:dur||[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
 function sbModal(){const r=room(SB.id),ap=SET.staffApproval,ds=[...new Set([30,60,90,120,180,240,SB.dur])].filter(d=>d<=SET.maxDur).sort((a,b)=>a-b);
@@ -1045,7 +1048,9 @@ function staffBook(){const r=room(SB.id),ti=$('#sbt'),t=ti.value.trim(),pi=$('#s
  if(location.hash.includes('availability'))vAvail();else renderHomeAvail()}
 
 /* availability boards: drag across free boxes in one row to choose how long, then book */
-function boardBook(rid,t,dur){if(ROLE=='s')return staffAsk(rid,t,AV.date,dur);S.room=rid;S.date=AV.date;S.start=t;S.dur=dur;location.hash='book';setTimeout(()=>$('#st5')?.scrollIntoView({block:'start'}),60)}
+function boardBook(rid,t,dur){if(ROLE=='s')return staffAsk(rid,t,AV.date,dur);S.room=rid;S.date=AV.date;S.start=t;S.dur=dur;
+ if($('#bk')){renderBk();try{history.replaceState(null,'','#book')}catch(_){}navOn('book');setTimeout(()=>$('#st5')?.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
+ location.hash='book';setTimeout(()=>$('#st5')?.scrollIntoView({block:'start'}),60)}
 /* select first, book second: click a box (and another in the same row) or drag to select; "Book this time" confirms */
 const SEL={rid:null},DG={on:0,sup:0};
 const selCells=row=>[...row.children].filter(x=>x.classList.contains('c'));
@@ -1254,11 +1259,11 @@ function route(){const h=location.hash.slice(1)||'book',adm=h.startsWith('admin'
  if(adm){const k=AV_ROUTES[h]?h:'admin',pc=pending().length+pendX().length;
   $('#view').innerHTML=`<div class="admin"><nav class="side" aria-label="Admin"><div class="lbl">Admin console</div>${Object.entries(AV_ROUTES).map(([r,[l]])=>`<a href="#${r}" class="${r==k?'on':''}">${l}${r=='admin-approvals'&&pc?`<span class="badge">${pc}</span>`:''}</a>`).join('')}</nav><main class="main" id="am"></main></div>`;
   AV_ROUTES[k][1]($('#am'))}
- else(({'availability':vAvail,'my-bookings':vMine,'staff-availability':()=>{vBook();navOn(h);requestAnimationFrame(()=>$('#booking')?.scrollIntoView({block:'start'}))},'staff-bookings':vMine})[h]||vBook)()}
-document.addEventListener('click',e=>{const a=e.target.closest?.('#nav a,.brand');if(!a||ROLE!='s'||!$('#havail'))return;const h=a.getAttribute('href').slice(1);if(h!='staff'&&h!='staff-availability')return;
- e.preventDefault();try{history.replaceState(null,'','#'+h)}catch(_){}navOn(h);h=='staff'?scrollTo({top:0,behavior:'smooth'}):$('#booking').scrollIntoView({behavior:'smooth',block:'start'})});
+ else(({'availability':()=>{vBook();requestAnimationFrame(()=>goHome(h))},'my-bookings':vMine,'staff-availability':()=>{vBook();requestAnimationFrame(()=>goHome(h))},'staff-bookings':vMine})[h]||vBook)()}
+document.addEventListener('click',e=>{const a=e.target.closest?.('#nav a,.brand,a[href="#availability"]');if(!a||!HOME[ROLE]||!$('#havail'))return;const h=a.getAttribute('href').slice(1);if(!HOME[ROLE].includes(h))return;
+ e.preventDefault();try{history.replaceState(null,'','#'+h)}catch(_){}goHome(h,1)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);closeM();
- if(ROLE=='s'&&$('#havail')&&(h=='staff'||h=='staff-availability')){navOn(h);h=='staff'?scrollTo({top:0,behavior:'smooth'}):$('#booking').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(HOME[ROLE]?.includes(h)&&$('#havail')){goHome(h,1);return}
  scrollTo(0,0);route()});
 
 /* ---------- actions ---------- */
