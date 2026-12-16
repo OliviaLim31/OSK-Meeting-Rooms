@@ -412,6 +412,19 @@ td small{display:block;color:var(--mute);font-size:13px}
 .iit b{display:block;font-size:14px;line-height:1.3}.iit small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
 .info+.locb{margin-top:24px;padding-top:22px}
 @media(max-width:1000px){.igrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.igrid{grid-template-columns:minmax(0,1fr)}}
+.tlc{padding:5px 8px;display:flex;align-items:center}
+.rsx{display:flex;align-items:center;gap:6px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 6px 0 10px;min-width:0;width:100%;color:var(--mute);transition:border-color .15s,box-shadow .15s}
+.rsx:focus-within{border-color:var(--gold2);box-shadow:0 0 0 3px #b0844c2e}.rsic{flex:none}
+.rsx .rsi{border:0;outline:0;box-shadow:none;min-height:0;height:34px;padding:0;font:500 15px Inter,sans-serif;color:var(--ink);background:transparent;flex:1;width:100%;min-width:0}
+.rsx .rsi::placeholder{color:var(--mute);font-weight:400}
+.rsclr{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:var(--soft);color:var(--mute);font-size:15px;line-height:1;cursor:pointer}.rsclr:hover{background:var(--goldbg);color:var(--gold2)}
+.rsh{margin-left:auto;width:230px;font:400 15px Inter,sans-serif}
+@media(max-width:600px){.step h2{flex-wrap:wrap}.rsh{width:100%;order:3}}
+.rsp{position:fixed;z-index:70;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #5a40202a;max-height:300px;overflow:auto;padding:6px}
+.rsp[hidden]{display:none}
+.rso{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 10px;border-radius:8px;cursor:pointer}
+.rso b{font-size:15px;font-weight:600}.rso small{font-size:13px;color:var(--mute);white-space:nowrap}
+.rso.on{background:var(--goldbg)}.rso.on b{color:var(--gold2)}.rso.dis{opacity:.45;cursor:not-allowed}.rsn{padding:10px;color:var(--mute);font-size:14px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -551,12 +564,12 @@ function blk(b,mode,pc,o){
  if(b.end>e0)h+=seg(e0,b.end,base+' ext','+'+(b.end-e0)+'m',`to ${hm(b.end)}`,`Extended by ${b.end-e0} min, until ${hm(b.end)}`);
  if(b.x)h+=seg(b.end,b.x.to,'xp','+'+b.x.mins+'m','pending',`Extension until ${hm(b.x.to)}, waiting for approval`);
  return h}
-function timeline(ds,mode){
+function timeline(ds,mode,flt){
  const o=SET.open*60,c=SET.close*60,n=(c-o)/30,pc=m=>((m-o)/(c-o)*100).toFixed(3)+'%',cl=closed(ds),isT=ds==tISO,nm=nowMin();
- let h=`<div class="tl" style="--n:${n}"><div class="tlh"><span></span><div class="tlhours">`;
+ let h=`<div class="tl" style="--n:${n}"><div class="tlh">${mode=="a"?"<span></span>":`<span class="tlc">${roomSearch("board",flt)}</span>`}<div class="tlhours">`;
  for(let t=o;t<=c;t+=60)h+=`<span style="left:${pc(t)}">${hm(t)}</span>`;
  h+='</div></div>';
- PHYS().forEach(r=>{const jn=[...new Set(comboOf(r.id).flatMap(c=>c.parts))].filter(p=>p!=r.id).map(p=>room(p).short.replace('Room ',''));
+ PHYS().filter(r=>!flt||PH(room(flt)).includes(r.id)).forEach(r=>{const jn=[...new Set(comboOf(r.id).flatMap(c=>c.parts))].filter(p=>p!=r.id).map(p=>room(p).short.replace('Room ',''));
   h+=`<div class="tlr"><div class="tln"><b>${esc(r.name)}</b><small>${r.cap} pax${jn.length?' · joins '+esc(jn.join(', ')):' · '+esc(r.kind)}</small></div><div class="tlt">`;
   for(let t=o;t<c;t+=30){const free=mode!='a'&&r.on&&!cl&&!clash(r.id,ds,t,t+30);
    h+=free?`<button class="c" data-act="avslot" data-v="${r.id}|${t}" aria-label="Book ${esc(r.name)} at ${hm(t)}"></button>`:'<span class="c"></span>'}
@@ -977,7 +990,7 @@ function renderBk(){const bk=$('#bk');if(!bk)return;
  let h=`<div class="whohd"><div><h2 style="font-size:clamp(30px,3.4vw,44px);line-height:1.05;margin:0 0 8px">${g?'Book in under a minute':'Request a room'}</h2><p style="margin:0;color:var(--mute);font-size:17px">${g?'Guests pay online when booking and are confirmed straight away.':SET.staffApproval?'Free for OSK staff. Your request holds the slot until an admin approves it.':'Free for OSK staff, confirmed instantly.'}</p></div>
  <span class="loc-pill"><b>${g?'Guest':'Staff'}</b>${g?esc(GME.name)+' · '+esc(GME.org):esc(ME.name)+' · '+esc(ME.sid)}</span></div>
  <div class="book"><div class="steps">
- <section class="step" id="st1"><h2><span class="n">1</span>Choose a room<span class="hint">${list.length} of ${ROOMS.length} shown</span></h2>
+ <section class="step" id="st1"><h2><span class="n">1</span>Choose a room<span class="rsh">${roomSearch("bk",S.room)}</span><span class="hint" style="margin-left:0">${list.length} of ${ROOMS.length} shown</span></h2>
  <div class="chips"><span class="lb">Seats</span>${[[0,'Any'],[4,'4+'],[8,'8+'],[12,'12+'],[16,'16+']].map(([v,l])=>`<button class="chip" data-act="capf" data-v="${v}" aria-pressed="${S.cap==v}">${l}</button>`).join('')}
  <span class="sep"></span>${['vc','tv','wb','pj'].map(k=>`<button class="chip" data-act="facf" data-v="${k}" aria-pressed="${S.fac.includes(k)}">${FS[k]}</button>`).join('')}</div>
  <div class="tiles">${list.map(x=>{const sel=S.room==x.id;return `<button class="tile${sel?' sel':''}" data-act="room" data-v="${x.id}" ${isOn(x)?'':'disabled'} aria-pressed="${sel}"><span class="ti">${miniSvg(x)}</span>
@@ -1039,7 +1052,7 @@ function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
 function renderHomeAvail(){const el=$('#havail');if(!el)return;if(!AV.date||closed(AV.date))AV.date=firstOpen();
  const st=ROLE=='s';el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Room availability</h2><p>All ${PHYS().length} rooms on Level 13${st?', with who has booked each room':' at a glance'}.</p></div></div>
  ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0">${st?'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
- <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,st?'s':'v')}</div>`}
+ <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,st?'s':'v',AVF)}</div>`}
 const SB={};
 function staffAsk(id,t,ds,dur){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',pax:Math.min(4,r.cap),dur:dur||[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
 function sbModal(){const r=room(SB.id),ap=SET.staffApproval,ds=[...new Set([30,60,90,120,180,240,SB.dur])].filter(d=>d<=SET.maxDur).sort((a,b)=>a-b);
@@ -1097,6 +1110,33 @@ function infoV(){const caps=ROOMS.filter(isOn).map(r=>r.cap),rates=ROOMS.filter(
   ['tv','Screens and video calls',`${vc} rooms with video conferencing`],['sofa','Waiting lounge','Check in at the Level 13 concierge']];
  return `<div class="info"><div class="ihd"><h3>Information</h3><span>Good to know before you book</span></div><div class="igrid">${it.map(([k,t,d])=>`<div class="iit"><span class="iic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg></span><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div></div>`}
 
+/* room search dropdown: on the availability board it filters the rows, in booking step 1 it picks the room */
+let AVF=null;const RS={inp:null,ctx:'',items:[],act:0};
+const ICS='<svg class="rsic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
+function roomSearch(ctx,sel){const r=sel&&room(sel);
+ return `<span class="rsx" data-ctx="${ctx}">${ICS}<input class="rsi" type="text" value="${r?esc(r.name):''}" data-sel="${r?esc(r.name):''}" placeholder="${ctx=='board'?'Search':'Search rooms'}" aria-label="Search rooms" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="rspanel">${r?`<button class="rsclr" data-act="rsclear" data-v="${ctx}" aria-label="Show all rooms">×</button>`:'<svg class="rsic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}</span>`}
+function rsPanel(){let p=$('#rspanel');if(!p){p=document.createElement('div');p.id='rspanel';p.className='rsp';p.setAttribute('role','listbox');p.hidden=true;document.body.append(p);
+ p.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('.rso');if(o&&!o.classList.contains('dis'))rsChoose(o.dataset.id)})}return p}
+function rsPlace(){const p=rsPanel();if(!RS.inp?.isConnected)return rsClose();const r=RS.inp.closest('.rsx').getBoundingClientRect(),w=Math.max(r.width,260),below=innerHeight-r.bottom>220;
+ p.style.width=w+'px';p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';p.style.top=below?r.bottom+6+'px':'';p.style.bottom=below?'':innerHeight-r.top+6+'px'}
+function rsRender(){const p=rsPanel(),i=RS.inp,q=(i.value===i.dataset.sel?'':i.value).trim().toLowerCase(),bk=RS.ctx=='bk';
+ RS.items=(!bk&&!q?[{id:'',name:'All rooms',sub:PHYS().length+' rooms'}]:[]).concat(ROOMS.filter(r=>!q||[r.name,r.short,r.kind,r.cap+' seats',r.cap+' pax'].join(' ').toLowerCase().includes(q)).map(r=>({id:r.id,name:r.name,sub:`${r.cap} seats · ${r.kind}${isOn(r)?'':' · maintenance'}`,dis:bk&&!isOn(r)})));
+ RS.act=Math.max(0,Math.min(RS.act,RS.items.length-1));
+ p.innerHTML=RS.items.map((o,k)=>`<div class="rso${k==RS.act?' on':''}${o.dis?' dis':''}" role="option" aria-selected="${k==RS.act}" data-id="${o.id}"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></div>`).join('')||'<div class="rsn">No room matches</div>';
+ p.hidden=false;rsPlace();p.querySelector('.rso.on')?.scrollIntoView({block:'nearest'})}
+function rsClose(){const p=$('#rspanel');if(p)p.hidden=true;RS.inp?.setAttribute('aria-expanded','false');RS.inp=null}
+function rsChoose(id){const ctx=RS.ctx,i=RS.inp;rsClose();i?.blur();
+ if(ctx=='board'){AVF=id||null;selClear();renderHomeAvail();if(location.hash.includes('availability')&&!$('#havail'))vAvail();return}
+ if(id&&isOn(room(id)))H.room(id)}
+document.addEventListener('focusin',e=>{if(e.target.matches?.('.rsi')){RS.inp=e.target;RS.ctx=e.target.closest('.rsx').dataset.ctx;RS.act=0;e.target.select();e.target.setAttribute('aria-expanded','true');rsRender()}});
+document.addEventListener('focusout',e=>{if(e.target.matches?.('.rsi'))setTimeout(()=>{if(RS.inp===e.target&&document.activeElement!==e.target){e.target.value=e.target.dataset.sel;rsClose()}},120)});
+document.addEventListener('input',e=>{if(e.target===RS.inp){RS.act=0;rsRender()}});
+document.addEventListener('keydown',e=>{if(e.target!==RS.inp)return;const n=RS.items.length;
+ if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();RS.act=(RS.act+(e.key=='ArrowDown'?1:-1)+n)%Math.max(n,1);rsRender()}
+ else if(e.key=='Enter'){e.preventDefault();const o=RS.items[RS.act];if(o&&!o.dis)rsChoose(o.id)}
+ else if(e.key=='Escape'){e.stopPropagation();e.target.value=e.target.dataset.sel;e.target.blur()}},true);
+addEventListener('scroll',()=>{if(RS.inp)rsPlace()},{passive:true,capture:true});addEventListener('resize',()=>{if(RS.inp)rsPlace()});
+
 /* ---------- VISITOR: availability & my bookings ---------- */
 const AV={date:null};let MT='up';
 function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S.date:firstOpen();
@@ -1104,7 +1144,7 @@ function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S
  $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Room availability</h1><p>All ${PHYS().length} rooms on Level 13 at a glance${st?', with who has booked each room':''}.</p></div></div></section>
  <div class="wrap">${dateStrip(AV.date,'avdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span>${st?'<span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
  <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div>
- <div class="tlwrap">${timeline(AV.date,st?'s':'v')}</div></div>`}
+ <div class="tlwrap">${timeline(AV.date,st?'s':'v',AVF)}</div></div>`}
 function bCard(b,actions){const d=parse(b.date),r=room(b.room),nm=nowMin(),live=b.date==tISO&&b.start<=nm&&b.end>nm&&ACT.includes(b.status),e0=b.end0??b.end,rj=(b.ext||[]).filter(e=>e.status=='rejected').at(-1);
  return `<article class="bcard"><div class="dd"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></div>
  <div><h3>${esc(b.title)}</h3><p>${esc(r?.name)} · ${hm(b.start)}–${hm(b.end)} · ${b.pax} pax${b.end>e0?` <span class="xt">· extended +${b.end-e0} min</span>`:''}${b.x?` <span class="xt">· +${b.x.mins} min requested, until ${hm(b.x.to)}</span>`:''}</p>
@@ -1323,6 +1363,7 @@ const H={
  submit:()=>submit(),
  avdate:v=>{AV.date=v;vAvail()},
  bookSel:()=>selBook(),
+ rsclear:v=>{if(v=='board'){AVF=null;selClear();renderHomeAvail()}else{S.room=null;S.start=null;renderPlan();renderBk()}},
  selClear:()=>selClear(),
  avslot:v=>{const c=document.querySelector(`button.c[data-v="${v}"]`);if(c)return selPick(c);const[rid,t]=v.split('|');if(ROLE=='s')return staffAsk(rid,+t,AV.date);S.room=rid;S.date=AV.date;S.start=+t;
   if(slotState(rid,S.date,S.start,S.dur)!='ok')S.dur=[60,30].find(d=>slotState(rid,S.date,+t,d)=='ok')||30;
