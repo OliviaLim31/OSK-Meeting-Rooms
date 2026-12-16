@@ -398,6 +398,11 @@ td small{display:block;color:var(--mute);font-size:13px}
 .tlr.flash{animation:rowfl 1.1s ease 2}@keyframes rowfl{50%{background:var(--goldbg)}}
 .tl{user-select:none;-webkit-user-select:none}
 .dsel{position:absolute;top:7px;bottom:7px;border-radius:7px;background:var(--gold2);color:#fff;font-size:13px;font-weight:600;padding:0 9px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:3;box-shadow:0 4px 12px #8a643644}
+.selbar{position:sticky;top:76px;z-index:6;display:flex;justify-content:flex-end;pointer-events:none;margin:-46px 0 10px}
+.selact{pointer-events:auto;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 8px 24px #5a40201a;max-width:100%;flex-wrap:wrap}
+.selact.on{border-color:var(--gold2);box-shadow:0 8px 24px #8a643633}.selinfo{font-size:14px;color:var(--mute)}.selinfo b{color:var(--ink)}
+.selact:not(.on) .pclose{display:none}
+@media(max-width:1100px){.selbar{margin-top:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1019,7 +1024,7 @@ function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
 function renderHomeAvail(){const el=$('#havail');if(!el)return;if(!AV.date||closed(AV.date))AV.date=firstOpen();
  el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Room availability</h2><p>All ${PHYS().length} rooms on Level 13, with who has booked each room.</p></div></div>
  ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span></div>
- <p class="qb">Click an empty box, move along the row to choose how long, then click again to book. You can also drag.</p><div class="tlwrap">${timeline(AV.date,'s')}</div>`}
+ <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,'s')}</div>`}
 const SB={};
 function staffAsk(id,t,ds,dur){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',pax:Math.min(4,r.cap),dur:dur||[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
 function sbModal(){const r=room(SB.id),ap=SET.staffApproval,ds=[...new Set([30,60,90,120,180,240,SB.dur])].filter(d=>d<=SET.maxDur).sort((a,b)=>a-b);
@@ -1041,28 +1046,26 @@ function staffBook(){const r=room(SB.id),ti=$('#sbt'),t=ti.value.trim(),pi=$('#s
 
 /* availability boards: drag across free boxes in one row to choose how long, then book */
 function boardBook(rid,t,dur){if(ROLE=='s')return staffAsk(rid,t,AV.date,dur);S.room=rid;S.date=AV.date;S.start=t;S.dur=dur;location.hash='book';setTimeout(()=>$('#st5')?.scrollIntoView({block:'start'}),60)}
-/* mouse and touchpad: press and drag, or click once, move along the row, click again. Touch keeps tap-to-book. */
-const DG={on:0,pick:0,sup:0};
-const dgIdx=x=>{const r=DG.row.getBoundingClientRect(),n=DG.cells.length;return Math.max(0,Math.min(n-1,Math.floor((x-r.left)/r.width*n)))};
-const dgTo=i=>{const st=Math.sign(i-DG.i0);let j=DG.i0;while(j!=i&&DG.cells[j+st]?.tagName=='BUTTON'&&(Math.abs(j+st-DG.i0)+1)*30<=SET.maxDur)j+=st;DG.i1=j;drawDrag()};
-function dgEnd(){DG.on=DG.pick=0;DG.el?.remove();DG.el=null}
-function dgBook(){const a=Math.min(DG.i0,DG.i1),b=Math.max(DG.i0,DG.i1),rid=DG.rid;dgEnd();boardBook(rid,SET.open*60+a*30,(b-a+1)*30)}
-function drawDrag(){const a=Math.min(DG.i0,DG.i1),b=Math.max(DG.i0,DG.i1),n=DG.cells.length,o=SET.open*60;
- if(!DG.el||!DG.el.isConnected){DG.el=document.createElement('div');DG.el.className='dsel';DG.row.append(DG.el)}
- DG.el.style.left=`calc(${(a/n*100).toFixed(3)}% + 2px)`;DG.el.style.width=`calc(${((b-a+1)/n*100).toFixed(3)}% - 4px)`;
- DG.el.textContent=`${hm(o+a*30)}–${hm(o+(b+1)*30)} · ${durTxt((b-a+1)*30)}${DG.pick&&!DG.on?' · click to book':''}`}
-document.addEventListener('pointerdown',e=>{const c=e.target.closest?.('button.c[data-act=avslot]');
- if(DG.pick&&!(DG.row.isConnected&&DG.row.contains(e.target)))dgEnd();
- if(!c||e.pointerType=='touch'||e.button)return;e.preventDefault();
- if(DG.pick){Object.assign(DG,{on:1,moved:0,x0:e.clientX});return}
- const row=c.parentElement,cells=[...row.children].filter(x=>x.classList.contains('c')),i=cells.indexOf(c);
- Object.assign(DG,{on:1,pick:0,row,cells,i0:i,i1:i,moved:0,rid:c.dataset.v.split('|')[0],x0:e.clientX,el:null})});
-addEventListener('pointermove',e=>{if(DG.on){if(!DG.moved&&Math.abs(e.clientX-DG.x0)<6)return;DG.moved=1;dgTo(dgIdx(e.clientX));return}
- if(DG.pick){if(!DG.row.isConnected)return dgEnd();dgTo(dgIdx(e.clientX))}});
-addEventListener('pointerup',()=>{if(!DG.on)return;DG.on=0;DG.sup=1;setTimeout(()=>DG.sup=0,0);
- if(DG.moved||DG.pick)return dgBook();
- DG.pick=1;dgTo(Math.min(DG.cells.length-1,DG.i0+1))});
-addEventListener('keydown',e=>{if(e.key=='Escape'&&DG.pick)dgEnd()});
+/* select first, book second: click a box (and another in the same row) or drag to select; "Book this time" confirms */
+const SEL={rid:null},DG={on:0,sup:0};
+const selCells=row=>[...row.children].filter(x=>x.classList.contains('c'));
+function selDraw(){document.querySelectorAll('.dsel').forEach(e=>e.remove());const info=$('.selinfo'),btn=$('[data-act=bookSel]'),o=SET.open*60;
+ if(!SEL.rid||!SEL.row?.isConnected){SEL.rid=null;if(info)info.textContent='No time selected yet';if(btn)btn.disabled=true;$('.selact')?.classList.remove('on');return}
+ const a=Math.min(SEL.i0,SEL.i1),b=Math.max(SEL.i0,SEL.i1),n=SEL.cells.length,t=`${hm(o+a*30)}–${hm(o+(b+1)*30)}`,d=durTxt((b-a+1)*30),el=document.createElement('div');
+ el.className='dsel';el.style.left=`calc(${(a/n*100).toFixed(3)}% + 2px)`;el.style.width=`calc(${((b-a+1)/n*100).toFixed(3)}% - 4px)`;el.textContent=`${t} · ${d}`;SEL.row.append(el);
+ if(info)info.innerHTML=`<b>${esc(room(SEL.rid).name)}</b> · ${fmtS(AV.date)}, ${t} · ${d}`;if(btn)btn.disabled=false;$('.selact')?.classList.add('on')}
+function selTo(i){const st=Math.sign(i-SEL.i0);let j=SEL.i0;while(j!=i&&SEL.cells[j+st]?.tagName=='BUTTON'&&(Math.abs(j+st-SEL.i0)+1)*30<=SET.maxDur)j+=st;SEL.i1=j;selDraw()}
+function selStart(c){const row=c.parentElement,cells=selCells(row),i=cells.indexOf(c);Object.assign(SEL,{rid:c.dataset.v.split('|')[0],row,cells,i0:i,i1:i})}
+function selPick(c){const row=c.parentElement,i=selCells(row).indexOf(c);
+ if(SEL.rid&&SEL.row===row&&row.isConnected&&(i<Math.min(SEL.i0,SEL.i1)||i>Math.max(SEL.i0,SEL.i1)))return selTo(i);
+ selStart(c);selDraw()}
+function selClear(){SEL.rid=null;selDraw()}
+function selBook(){if(!SEL.rid||!SEL.row?.isConnected)return selClear();const a=Math.min(SEL.i0,SEL.i1),b=Math.max(SEL.i0,SEL.i1),rid=SEL.rid;selClear();boardBook(rid,SET.open*60+a*30,(b-a+1)*30)}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest?.('button.c[data-act=avslot]');if(!c||e.pointerType=='touch'||e.button)return;e.preventDefault();Object.assign(DG,{on:1,moved:0,x0:e.clientX,c})});
+addEventListener('pointermove',e=>{if(!DG.on)return;if(!DG.moved&&Math.abs(e.clientX-DG.x0)<6)return;
+ if(!DG.moved){DG.moved=1;selStart(DG.c)}const r=SEL.row.getBoundingClientRect(),n=SEL.cells.length;selTo(Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n))))});
+addEventListener('pointerup',()=>{if(!DG.on)return;DG.on=0;DG.sup=1;setTimeout(()=>DG.sup=0,0);if(!DG.moved)selPick(DG.c)});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&SEL.rid&&modalEl.hidden)selClear()});
 addEventListener('click',e=>{if(DG.sup){DG.sup=0;e.stopImmediatePropagation();e.preventDefault()}},true);
 
 /* ---------- VISITOR: availability & my bookings ---------- */
@@ -1071,7 +1074,7 @@ function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S
  const st=ROLE=='s';
  $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Room availability</h1><p>All ${PHYS().length} rooms on Level 13 at a glance${st?', with who has booked each room':''}.</p></div></div></section>
  <div class="wrap">${dateStrip(AV.date,'avdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span>${st?'<span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
- <p class="qb">Click an empty box, move along the row to choose how long, then click again to book. You can also drag.</p>
+ <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div>
  <div class="tlwrap">${timeline(AV.date,st?'s':'v')}</div></div>`}
 function bCard(b,actions){const d=parse(b.date),r=room(b.room),nm=nowMin(),live=b.date==tISO&&b.start<=nm&&b.end>nm&&ACT.includes(b.status),e0=b.end0??b.end,rj=(b.ext||[]).filter(e=>e.status=='rejected').at(-1);
  return `<article class="bcard"><div class="dd"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></div>
@@ -1290,7 +1293,9 @@ const H={
  slot:v=>{const t=+v,first=S.start==null;if(S.start!=null&&t>S.start&&t<S.start+S.dur)return;S.start=t;renderBk();if(first)$('#st5')?.scrollIntoView({behavior:'smooth',block:'start'})},
  submit:()=>submit(),
  avdate:v=>{AV.date=v;vAvail()},
- avslot:v=>{const[rid,t]=v.split('|');if(ROLE=='s')return staffAsk(rid,+t,AV.date);S.room=rid;S.date=AV.date;S.start=+t;
+ bookSel:()=>selBook(),
+ selClear:()=>selClear(),
+ avslot:v=>{const c=document.querySelector(`button.c[data-v="${v}"]`);if(c)return selPick(c);const[rid,t]=v.split('|');if(ROLE=='s')return staffAsk(rid,+t,AV.date);S.room=rid;S.date=AV.date;S.start=+t;
   if(slotState(rid,S.date,S.start,S.dur)!='ok')S.dur=[60,30].find(d=>slotState(rid,S.date,+t,d)=='ok')||30;
   location.hash=ROLE=='s'?'staff':'book';setTimeout(()=>$('#st5')?.scrollIntoView({block:'start'}),60)},
  mtab:v=>{MT=v;vMine()},
