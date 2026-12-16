@@ -950,10 +950,13 @@ function vBook(){
  ${st?'':'<section class="bkband" id="avail"><div class="band2" id="havail"></div></section>'}`;
  load3D();planFirst=true;renderPlan();renderGal();renderBk();renderHomeAvail();
  /* staff: one page - the nav highlights Room availability while the board is in view */
- const sec=avSec();if(sec){const hs=HOME[ROLE];new IntersectionObserver(es=>{if(HOME[ROLE]===hs&&sec.isConnected)navOn(es[0].isIntersecting?hs[1]:hs[0])},{rootMargin:'-45% 0px -50% 0px'}).observe(sec)}}
+ spyNav()}
 const navOn=h=>document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+h));
 const HOME={s:['staff','staff-availability'],v:['book','availability']},avSec=()=>$('#havail')?.closest('section');
-const goHome=(h,sm)=>{navOn(h);h==HOME[ROLE][0]?scrollTo({top:0,behavior:sm?'smooth':'auto'}):avSec()?.scrollIntoView({behavior:sm?'smooth':'auto',block:'start'})};
+/* the nav follows the scroll: once the board's top passes the middle of the screen, Room availability is lit */
+let spyRaf=0;const spyNav=()=>{const sec=avSec(),hs=HOME[ROLE];if(!sec||!hs||spyLock>performance.now())return;navOn(sec.getBoundingClientRect().top<=innerHeight*.5?hs[1]:hs[0])};
+let spyLock=0;addEventListener('scroll',()=>{if(!spyRaf)spyRaf=requestAnimationFrame(()=>{spyRaf=0;spyNav()})},{passive:true});
+const goHome=(h,sm)=>{navOn(h);if(sm)spyLock=performance.now()+900;h==HOME[ROLE][0]?scrollTo({top:0,behavior:sm?'smooth':'auto'}):avSec()?.scrollIntoView({behavior:sm?'smooth':'auto',block:'start'})};
 function renderGal(){const g=$('#gal');if(!g)return;
  g.innerHTML=ROOMS.map(r=>`<article class="gcard"><div class="gimg">${miniSvg(r)}<span class="tag">${esc(r.kind)}</span>${isOn(r)?'':'<span class="tag off">Under maintenance</span>'}</div>
  <div class="gb"><h3>${esc(r.name)}<span>${r.cap} seats</span></h3><div class="fac">${r.fac.map(f=>`<i>${FS[f]}</i>`).join('')}</div>
