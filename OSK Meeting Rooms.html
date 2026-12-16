@@ -404,6 +404,14 @@ td small{display:block;color:var(--mute);font-size:13px}
 .selact.on{border-color:var(--gold2);box-shadow:0 8px 24px #8a643633}.selinfo{font-size:14px;color:var(--mute)}.selinfo b{color:var(--ink)}
 .selact:not(.on) .pclose{display:none}
 @media(max-width:1100px){.selbar{margin-top:0}}
+.info{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:0 1px 2px #5a40200d}
+.ihd{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-bottom:12px}.ihd h3{margin:0;font-size:18px}.ihd span{font-size:14px;color:var(--mute)}
+.igrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 18px}
+.iit{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:8px 6px;border-radius:12px}
+.iit:hover{background:var(--soft)}.iic{width:34px;height:34px;border-radius:10px;background:var(--goldbg);color:var(--gold2);display:grid;place-items:center}
+.iit b{display:block;font-size:14px;line-height:1.3}.iit small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.info+.locb{margin-top:24px;padding-top:22px}
+@media(max-width:1000px){.igrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.igrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -944,7 +952,7 @@ function vBook(){
  ${st?'<section class="bkband" id="booking"><div class="band2" id="havail"></div></section>':`<section class="band2" id="rooms"><div class="shd"><div><h2>${ph.length} rooms, one floor</h2><p>Movable partitions join Room 1 &amp; 2, and Rooms 7, 8 and 9 in any combination, for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
   <div class="gnav"><button data-act="gal" data-v="-1" aria-label="Previous rooms">‹</button><button data-act="gal" data-v="1" aria-label="Next rooms">›</button></div></div><div class="gal" id="gal"></div></section>
  <section class="bkband" id="booking"><div class="band2" id="bk"></div></section>`}
- <section class="band2"><div class="how">${st?stepsStaff+nextCard:stepsGuest+incl}</div>
+ <section class="band2">${st?`<div class="how">${stepsStaff+nextCard}</div>`:infoV()}
   <div class="locb"><div><h3>Address</h3><p>Level 13, Plaza OSK<br>Jalan Ampang, 50450 Kuala Lumpur</p></div>
    <div><h3>Getting here</h3><p>Opposite Ampang Park, a two-minute walk from Ampang Park LRT and MRT.</p></div>
    <div><h3>On arrival</h3><p>${st?'Meet your guests at the Level 13 concierge. Report room issues to the admin team.':'Take the lift to Level 13 and check in at the concierge with your booking reference.'}</p></div></div></section>
@@ -1076,6 +1084,18 @@ addEventListener('pointermove',e=>{if(!DG.on)return;if(!DG.moved&&Math.abs(e.cli
 addEventListener('pointerup',()=>{if(!DG.on)return;DG.on=0;DG.sup=1;setTimeout(()=>DG.sup=0,0);if(!DG.moved)selPick(DG.c)});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&SEL.rid&&modalEl.hidden)selClear()});
 addEventListener('click',e=>{if(DG.sup){DG.sup=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+
+/* visitor: one compact information card instead of the two large "how it works" cards */
+const IC={cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ ok:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.4 2.4 4.6-5"/>',undo:'<path d="M9 7H5V3"/><path d="M5.3 7A8 8 0 1 1 4 12"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ ppl:'<circle cx="9" cy="9" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="10" r="2.3"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4"/>',
+ tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>',sofa:'<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 18v2M18 18v2"/>'};
+function infoV(){const caps=ROOMS.filter(isOn).map(r=>r.cap),rates=ROOMS.filter(isOn).map(r=>r.rate),vc=PHYS().filter(r=>r.fac.includes('vc')).length;
+ const it=[['cal','Pick a room and time',`From ${RM(Math.min(...rates))}/hr, rates on every room`],['card','Pay securely',"FPX, card, DuitNow QR or Touch 'n Go"],
+  ['ok','Confirmed instantly','Receipt and calendar invite by email'],['undo','Free cancellation',`Up to ${SET.cancelHrs} hrs before your booking`],
+  ['clock','Need more time?','Extend from My bookings, same hourly rate'],['ppl',`${Math.min(...caps)} to ${Math.max(...caps)} seats`,'Partitions open for bigger groups'],
+  ['tv','Screens and video calls',`${vc} rooms with video conferencing`],['sofa','Waiting lounge','Check in at the Level 13 concierge']];
+ return `<div class="info"><div class="ihd"><h3>Information</h3><span>Good to know before you book</span></div><div class="igrid">${it.map(([k,t,d])=>`<div class="iit"><span class="iic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg></span><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div></div>`}
 
 /* ---------- VISITOR: availability & my bookings ---------- */
 const AV={date:null};let MT='up';
