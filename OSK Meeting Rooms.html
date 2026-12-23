@@ -425,6 +425,41 @@ td small{display:block;color:var(--mute);font-size:13px}
 .rso{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 10px;border-radius:8px;cursor:pointer}
 .rso b{font-size:15px;font-weight:600}.rso small{font-size:13px;color:var(--mute);white-space:nowrap}
 .rso.on{background:var(--goldbg)}.rso.on b{color:var(--gold2)}.rso.dis{opacity:.45;cursor:not-allowed}.rsn{padding:10px;color:var(--mute);font-size:14px}
+
+/* ===== v3: OSKoral accents (brand palette: #F15B50 #F26659 #F37162 #F47B6B). Gold stays for the logo, prices and figures; navy stays for admin ===== */
+:root,:root[data-theme=dark]{--coral:#F15B50;--coral2:#F26659;--coral3:#F37162;--coral4:#F47B6B;--coralbg:#FDECEA;--coralln:#F7C6C0;--coraldk:#C23E34}
+:focus-visible{outline-color:var(--coral)}
+.nav a.on{box-shadow:inset 0 -2px var(--coral)}
+.mode button[aria-pressed=true]{background:var(--coral);color:#fff}
+.hlt{color:var(--gold2)}
+.btn.pri{background:linear-gradient(180deg,var(--coral3),var(--coral));color:#fff;box-shadow:0 6px 16px #f15b5038}
+.btn.pri:hover{background:linear-gradient(180deg,var(--coral2),#E54E43)}
+.btn.wh:hover,.gnav button:hover,.zoom button:hover,.pin3:hover,.pclose:hover,.slot:hover:not(:disabled),.tile:hover:not(:disabled){border-color:var(--coral)}
+.chip[aria-pressed=true],.date.sel,.opt[aria-pressed=true],.slot.sel{background:var(--coral);border-color:var(--coral);color:#fff}
+.date.sel small{color:#fff}
+.lg.sl{background:var(--coral);border-color:var(--coral)}
+.slot.in{background:var(--coralbg);border-color:var(--coral);color:var(--coraldk)}
+.tile.sel{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral);background:var(--coralbg)}
+.room.sel{box-shadow:0 0 0 2px var(--coral)}
+.room.sel::after{background:var(--coral);color:#fff}
+.who button[aria-pressed=true]{background:var(--coralbg);border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.who button[aria-pressed=true] small{color:var(--coraldk)}
+.sum .hd{background:linear-gradient(135deg,var(--coral4),var(--coral))}
+.loc-pill b{background:var(--coral)}
+.trust i{background:var(--coral)}
+.marq{background:linear-gradient(90deg,var(--coral),var(--coral4),var(--coral))}
+.zoom .ztop{background:linear-gradient(180deg,var(--coral4),var(--coral));border-color:var(--coral)}
+.zoom .ztop::after{color:var(--coral)}
+.pin3.sel,.pin3.sel::after{background:var(--coral);border-color:var(--coral)}
+.dsel{background:var(--coral)}
+.selact.on{border-color:var(--coral);box-shadow:0 8px 24px #f15b5033}
+.nowl{background:var(--coral)}
+.pay:has(input:checked){border-color:var(--coral);background:var(--coralbg)}
+input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
+.rsx:focus-within{border-color:var(--coral);box-shadow:0 0 0 3px #f15b502e}
+.rso.on{background:var(--coralbg)}
+.rso.on b{color:var(--coraldk)}
+.spin{border-top-color:var(--coral)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -938,7 +973,7 @@ function vBook(){
   <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a room</button><a class="btn wh big" href="#staff-bookings">My bookings${myUp.length?` (${myUp.length})`:''}</a></div>
   <div class="trust"><span><i></i>No charge for staff</span><span><i></i>${myPend} request${myPend==1?'':'s'} awaiting approval</span><span><i></i>${openTxt()}</span></div>`
   :`<span class="loc-pill"><b>Level 13</b>Plaza OSK, Jalan Ampang</span>
-  <h1>Meeting rooms in the heart of KL. Book in a minute.</h1>
+  <h1>Meeting rooms in the heart of KL. <span class="hlt">Book in a minute.</span></h1>
   <p>${ph.length} rooms on one floor, from ${Math.min(...caps)}-seat interview rooms to ${Math.max(...caps)} seats with the partitions open. Pay online and you're confirmed on the spot.</p>
   <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a room</button><a class="btn wh big" href="#availability">See today's availability</a></div>
   <div class="trust"><span><i></i>From ${RM(Math.min(...rates))}/hr</span><span><i></i>Instant confirmation</span><span><i></i>Free cancellation up to ${SET.cancelHrs} hrs before</span></div>`;
