@@ -460,6 +460,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 .rso.on{background:var(--coralbg)}
 .rso.on b{color:var(--coraldk)}
 .spin{border-top-color:var(--coral)}
+
+/* lounge list: ten at a time */
+.pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--mute)}
+.pager .pc{margin-right:auto}
+.pager button{min-width:40px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.pager button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+.pager button:hover:not(:disabled):not([aria-current]){border-color:var(--coral)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1022,14 +1030,18 @@ function renderGal(){const g=$('#gal');if(!g)return;
 function renderBk(){const bk=$('#bk');if(!bk)return;
  if(!S.date||closed(S.date))S.date=firstOpen();
  const g=S.who=='guest',r=room(S.room),list=ROOMS.filter(x=>x.cap>=S.cap&&S.fac.every(f=>x.fac.includes(f)));
+ const PER=10,pages=Math.max(1,Math.ceil(list.length/PER)),ri=list.findIndex(x=>x.id==S.room);
+ if(S._pr!==S.room){S._pr=S.room;if(ri>=0)S.pg=Math.floor(ri/PER)}
+ if(S.pg==null||S.pg>=pages)S.pg=ri>=0?Math.floor(ri/PER):0;
+ const shown=list.slice(S.pg*PER,S.pg*PER+PER);
  let h=`<div class="whohd"><div><h2 style="font-size:clamp(30px,3.4vw,44px);line-height:1.05;margin:0 0 8px">${g?'Book in under a minute':'Request a lounge'}</h2><p style="margin:0;color:var(--mute);font-size:17px">${g?'Guests pay online when booking and are confirmed straight away.':SET.staffApproval?'Free for OSK staff. Your request holds the slot until an admin approves it.':'Free for OSK staff, confirmed instantly.'}</p></div>
  <span class="loc-pill"><b>${g?'Guest':'Staff'}</b>${g?esc(GME.name)+' · '+esc(GME.org):esc(ME.name)+' · '+esc(ME.sid)}</span></div>
  <div class="book"><div class="steps">
- <section class="step" id="st1"><h2><span class="n">1</span>Choose a lounge<span class="rsh">${roomSearch("bk",S.room)}</span><span class="hint" style="margin-left:0">${list.length} of ${ROOMS.length} shown</span></h2>
+ <section class="step" id="st1"><h2><span class="n">1</span>Choose a lounge<span class="rsh">${roomSearch("bk",S.room)}</span><span class="hint" style="margin-left:0">${list.length} of ${ROOMS.length} match</span></h2>
  <div class="chips"><span class="lb">Seats</span>${[[0,'Any'],[4,'4+'],[8,'8+'],[12,'12+'],[16,'16+']].map(([v,l])=>`<button class="chip" data-act="capf" data-v="${v}" aria-pressed="${S.cap==v}">${l}</button>`).join('')}
  <span class="sep"></span>${['vc','tv','wb','pj'].map(k=>`<button class="chip" data-act="facf" data-v="${k}" aria-pressed="${S.fac.includes(k)}">${FS[k]}</button>`).join('')}</div>
- <div class="tiles">${list.map(x=>{const sel=S.room==x.id;return `<button class="tile${sel?' sel':''}" data-act="room" data-v="${x.id}" ${isOn(x)?'':'disabled'} aria-pressed="${sel}"><span class="ti">${miniSvg(x)}</span>
-  <span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${x.cap} seats</small><small>${isOn(x)?x.fac.map(f=>FS[f]).join(' · '):'Under maintenance'}</small>${g?`<span class="rate">${RM(x.rate)}<small style="display:inline"> /hr</small></span>`:''}</span></button>`}).join('')||'<p class="empty">No lounge matches these filters.</p>'}</div></section>`;
+ <div class="tiles">${shown.map(x=>{const sel=S.room==x.id;return `<button class="tile${sel?' sel':''}" data-act="room" data-v="${x.id}" ${isOn(x)?'':'disabled'} aria-pressed="${sel}"><span class="ti">${miniSvg(x)}</span>
+  <span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${x.cap} seats</small><small>${isOn(x)?x.fac.map(f=>FS[f]).join(' · '):'Under maintenance'}</small>${g?`<span class="rate">${RM(x.rate)}<small style="display:inline"> /hr</small></span>`:''}</span></button>`}).join('')||'<p class="empty">No lounge matches these filters.</p>'}</div>${pages>1?`<nav class="pager" aria-label="More lounges"><span class="pc">Showing ${S.pg*PER+1}–${S.pg*PER+shown.length} of ${list.length}</span><button data-act="bkpg" data-v="${S.pg-1}" ${S.pg?'':'disabled'} aria-label="Previous lounges">‹</button>${Array.from({length:pages},(_,i)=>`<button data-act="bkpg" data-v="${i}" ${i==S.pg?'aria-current="page"':''} aria-label="Page ${i+1}">${i+1}</button>`).join('')}<button data-act="bkpg" data-v="${S.pg+1}" ${S.pg<pages-1?'':'disabled'} aria-label="Next lounges">›</button></nav>`:''}</section>`;
  if(r){const full=(SET.close-SET.open)*60,durs=[30,60,90,120,180,240].filter(d=>d<=SET.maxDur&&d<full);if(SET.maxDur>=full)durs.push(full);if(S.dur&&!durs.includes(S.dur)&&S.dur<=SET.maxDur){durs.push(S.dur);durs.sort((a,b)=>a-b)}
   h+=`<section class="step" id="st2"><h2><span class="n">2</span>Select a date</h2>${dateStrip(S.date,'date')}</section>
   <section class="step" id="st3"><h2><span class="n">3</span>How long?</h2><div class="opts">${durs.map(d=>`<button class="opt" data-act="dur" data-v="${d}" aria-pressed="${S.dur==d}">${d==full?'Full day':durTxt(d)}</button>`).join('')}</div></section>
@@ -1375,8 +1387,9 @@ function cancelAsk(id){const b=B.find(x=>x.id==id),r=room(b.room),g=b.type=='gue
 const H={
  mode:v=>{location.hash=v=='a'?'admin':v=='s'?'staff':'book'},
  who:v=>{S.who=v;S.f=v=='staff'?{...ME,title:S.f.title,pax:S.f.pax,notes:S.f.notes}:{title:S.f.title,pax:S.f.pax,notes:S.f.notes};renderBk()},
- capf:v=>{S.cap=+v;renderBk()},
- facf:v=>{S.fac=S.fac.includes(v)?S.fac.filter(x=>x!=v):[...S.fac,v];renderBk()},
+ capf:v=>{S.cap=+v;S.pg=null;renderBk()},
+ facf:v=>{S.fac=S.fac.includes(v)?S.fac.filter(x=>x!=v):[...S.fac,v];S.pg=null;renderBk()},
+  bkpg:v=>{S.pg=+v;renderBk();const t=$('#st1');if(t&&t.getBoundingClientRect().top<70)t.scrollIntoView({behavior:'smooth',block:'start'})},
  room:v=>{const first=!S.room;pickRoom(v);if(first)$('#st2')?.scrollIntoView({behavior:'smooth',block:'start'})},
  plan:v=>{S.pv=S.pv==v?null:v;renderPlan();if(S.pv)focusRoom(S.pv)},
  zin:()=>T3.st=='on'?T3.zoom(.72):flyVB(zoomAt(VB,.68,VB[0]+VB[2]/2,VB[1]+VB[3]/2)),
