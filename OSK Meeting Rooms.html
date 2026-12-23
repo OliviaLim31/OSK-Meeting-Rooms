@@ -482,11 +482,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 @media(max-width:1100px){.top .sub{display:none}}
 @media(min-width:761px) and (max-width:980px){.vin{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px}.pcap .legend>span:last-child{display:none}}
 @media(min-width:761px){
- .vh{min-height:calc(100svh - 66px);display:flex;flex-direction:column;justify-content:center}
+ .vh{min-height:calc(100svh - var(--hdrh,66px) - 36px);display:flex;flex-direction:column;justify-content:center}
  .vin{width:100%;max-width:max(1320px,min(1640px,94vw));box-sizing:border-box;padding-top:clamp(20px,4vh,56px);padding-bottom:clamp(20px,4vh,48px)}
  .copy h1{font-size:clamp(34px,min(4.6vw,7.4vh),62px);margin:clamp(10px,2vh,18px) 0}
  .copy p{font-size:clamp(15px,min(1.3vw,2.2vh),18px);margin-bottom:clamp(14px,3vh,26px)}
- .p3{width:min(100%,calc((100svh - 66px - 170px) * 830 / 550));margin:0 auto}
+ .p3{width:min(100%,calc((100svh - var(--hdrh,66px) - 210px) * 830 / 550));margin:0 auto}
 }
 
 /* live count: plain text, no pill, lined up with the legend below */
@@ -496,6 +496,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 
 .planbox .live{font-size:17px;font-weight:500;color:var(--mute);gap:10px;align-items:baseline}
 .planbox .live b{font:700 30px/1 "Mona Sans",Inter,sans-serif;color:var(--coral);letter-spacing:-.01em}
+
+/* slimmer coral strip that sits inside the first screen */
+.marq{padding:8px 0;font-size:15px;line-height:20px}
+.marq span{margin:0 18px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1507,6 +1511,9 @@ document.addEventListener('change',e=>{const t=e.target;
   S.start=null;toast('Setting saved');route()}});
 route();
 }
+
+/* header height, so the first screen (hero + coral strip) fits the window */
+(()=>{const set=()=>{const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--hdrh',t.offsetHeight+'px')};set();addEventListener('resize',set);addEventListener('hashchange',()=>setTimeout(set,0));if(window.ResizeObserver){const t=document.querySelector('.top');t&&new ResizeObserver(set).observe(t)}})();
 </script>
 </body>
 </html>
