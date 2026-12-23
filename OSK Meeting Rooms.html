@@ -968,7 +968,7 @@ function vBook(){
  const mq=(st?['Free for OSK staff','Book any lounge on Level 13','Approvals tracked for you','See who has which lounge','Partitions open for bigger groups','Extend a meeting that runs over']
   :['Up to '+Math.max(...caps)+' seats with partitions open','Video conferencing','Confirmed instantly','Pay with FPX, card or DuitNow','Free cancellation up to '+SET.cancelHrs+' hrs','Level 13, Plaza OSK']).map(t=>`<span>${t}</span><em>•</em>`).join('');
  const copy=st?`<span class="loc-pill"><b>OSK staff</b>Signed in as ${esc(ME.name)} · ${esc(ME.dept)}</span>
-  <h1>Hi ${esc(ME.name.split(' ')[0])}, which lounge today?</h1>
+  <h1>Hi ${esc(ME.name.split(' ')[0])}, <span class="hlt">which lounge today?</span></h1>
   <p>Book any of the ${ph.length} lounges on Level 13 at no charge. ${SET.staffApproval?'Your request holds the slot until an admin approves it.':'Bookings are confirmed instantly.'}</p>
   <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a lounge</button><a class="btn wh big" href="#staff-bookings">My bookings${myUp.length?` (${myUp.length})`:''}</a></div>
   <div class="trust"><span><i></i>No charge for staff</span><span><i></i>${myPend} request${myPend==1?'':'s'} awaiting approval</span><span><i></i>${openTxt()}</span></div>`
