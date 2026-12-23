@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OSK Meeting Rooms</title>
+<title>OSK Meeting Lounge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Mona+Sans:wght@500;600;700&display=swap" rel="stylesheet">
@@ -431,7 +431,7 @@ td small{display:block;color:var(--mute);font-size:13px}
 :focus-visible{outline-color:var(--coral)}
 .nav a.on{box-shadow:inset 0 -2px var(--coral)}
 .mode button[aria-pressed=true]{background:var(--coral);color:#fff}
-.hlt{color:var(--gold2)}
+.hlt{color:#B0844C;background:linear-gradient(180deg,#CDA468 0%,#B0844C 52%,#93693A 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .btn.pri{background:linear-gradient(180deg,var(--coral3),var(--coral));color:#fff;box-shadow:0 6px 16px #f15b5038}
 .btn.pri:hover{background:linear-gradient(180deg,var(--coral2),#E54E43)}
 .btn.wh:hover,.gnav button:hover,.zoom button:hover,.pin3:hover,.pclose:hover,.slot:hover:not(:disabled),.tile:hover:not(:disabled){border-color:var(--coral)}
@@ -467,7 +467,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="fl" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#ffffff12"/></pattern></defs></svg>
 <header class="top">
   <a class="brand" href="#book"><b>OSK</b> Group</a>
-  <span class="sub">Meeting Rooms · Level 13, Plaza OSK</span>
+  <span class="sub">Meeting Lounge · Level 13, Plaza OSK</span>
   <nav class="nav" id="nav" aria-label="Main"></nav>
   <div class="mode" role="group" aria-label="View as">
     <button data-act="mode" data-v="v" aria-pressed="true">Visitor</button>
@@ -476,7 +476,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
   </div>
 </header>
 <div id="view"></div>
-<p class="foot">Prototype for review · sample rooms, people and bookings · no real bookings, emails or payments are made.</p>
+<p class="foot">Prototype for review · sample lounges, people and bookings · no real bookings, emails or payments are made.</p>
 <div class="mbg" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -501,22 +501,22 @@ const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 
 /* ---------- data (sample) ---------- */
 const FS={vc:'Video call',tv:'TV screen',wb:'Whiteboard',pj:'Projector',ph:'Conf. phone'};
-const KINDS=['Meeting room','Conference','Interview','VIP lounge','Hub','Combined room'];
+const KINDS=['Meeting lounge','Conference','Interview','VIP lounge','Hub','Combined lounge'];
 /* Plaza OSK Meeting Room Level 13: rooms 1-11, and 12-16 with movable partitions open */
 const ROOMS=[
- ...[1,2,3,4,5,6].map(n=>({id:'R'+pad(n),name:'Room '+n,short:'Room '+n,kind:'Meeting room',cap:10,fac:['vc','tv','wb'],rate:100,on:true})),
- {id:'R07',name:'Room 7',short:'Room 7',kind:'Meeting room',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
- {id:'R08',name:'Room 8',short:'Room 8',kind:'Meeting room',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
- {id:'R09',name:'Room 9',short:'Room 9',kind:'Conference',cap:16,fac:['vc','tv','wb','ph'],rate:180,on:true},
- {id:'R10',name:'Room 10',short:'Room 10',kind:'Interview',cap:4,fac:['tv'],rate:40,on:false},
- {id:'R11',name:'Room 11',short:'Room 11',kind:'Interview',cap:4,fac:['tv'],rate:40,on:true},
- {id:'VIP',name:'VIP Room',short:'VIP Room',kind:'VIP lounge',cap:8,fac:['vc','tv'],rate:250,on:true},
- {id:'HUB',name:'Hub Room',short:'Hub Room',kind:'Hub',cap:8,fac:['vc','tv'],rate:90,on:true},
- {id:'C12',name:'Room 1 & 2',short:'Room 1 & 2',kind:'Combined room',cap:20,fac:['vc','tv','wb'],rate:190,on:true,parts:['R01','R02']},
- {id:'C13',name:'Room 7 & 8',short:'Room 7 & 8',kind:'Combined room',cap:16,fac:['vc','tv','wb'],rate:150,on:true,parts:['R07','R08']},
- {id:'C14',name:'Room 7 & 9',short:'Room 7 & 9',kind:'Combined room',cap:24,fac:['vc','tv','wb','ph'],rate:240,on:true,parts:['R07','R09']},
- {id:'C15',name:'Room 8 & 9',short:'Room 8 & 9',kind:'Combined room',cap:24,fac:['vc','tv','wb','ph'],rate:240,on:true,parts:['R08','R09']},
- {id:'C16',name:'Room 7, 8 & 9',short:'Room 7, 8 & 9',kind:'Combined room',cap:32,fac:['vc','tv','wb','ph'],rate:300,on:true,parts:['R07','R08','R09']}];
+ ...[1,2,3,4,5,6].map(n=>({id:'R'+pad(n),name:'Lounge '+n,short:'Lounge '+n,kind:'Meeting lounge',cap:10,fac:['vc','tv','wb'],rate:100,on:true})),
+ {id:'R07',name:'Lounge 7',short:'Lounge 7',kind:'Meeting lounge',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
+ {id:'R08',name:'Lounge 8',short:'Lounge 8',kind:'Meeting lounge',cap:8,fac:['vc','tv','wb'],rate:80,on:true},
+ {id:'R09',name:'Lounge 9',short:'Lounge 9',kind:'Conference',cap:16,fac:['vc','tv','wb','ph'],rate:180,on:true},
+ {id:'R10',name:'Lounge 10',short:'Lounge 10',kind:'Interview',cap:4,fac:['tv'],rate:40,on:false},
+ {id:'R11',name:'Lounge 11',short:'Lounge 11',kind:'Interview',cap:4,fac:['tv'],rate:40,on:true},
+ {id:'VIP',name:'VIP Lounge',short:'VIP Lounge',kind:'VIP lounge',cap:8,fac:['vc','tv'],rate:250,on:true},
+ {id:'HUB',name:'Hub Lounge',short:'Hub Lounge',kind:'Hub',cap:8,fac:['vc','tv'],rate:90,on:true},
+ {id:'C12',name:'Lounge 1 & 2',short:'Lounge 1 & 2',kind:'Combined lounge',cap:20,fac:['vc','tv','wb'],rate:190,on:true,parts:['R01','R02']},
+ {id:'C13',name:'Lounge 7 & 8',short:'Lounge 7 & 8',kind:'Combined lounge',cap:16,fac:['vc','tv','wb'],rate:150,on:true,parts:['R07','R08']},
+ {id:'C14',name:'Lounge 7 & 9',short:'Lounge 7 & 9',kind:'Combined lounge',cap:24,fac:['vc','tv','wb','ph'],rate:240,on:true,parts:['R07','R09']},
+ {id:'C15',name:'Lounge 8 & 9',short:'Lounge 8 & 9',kind:'Combined lounge',cap:24,fac:['vc','tv','wb','ph'],rate:240,on:true,parts:['R08','R09']},
+ {id:'C16',name:'Lounge 7, 8 & 9',short:'Lounge 7, 8 & 9',kind:'Combined lounge',cap:32,fac:['vc','tv','wb','ph'],rate:300,on:true,parts:['R07','R08','R09']}];
 const DEPTS=['Property','Construction','Financial Services','Hospitality','Industries','Group Finance','Human Resources','IT','Legal & Secretarial'];
 const SET={open:8,close:18,weekends:false,advance:14,maxDur:540,staffApproval:true,extApproval:true,cancelHrs:24,
  blocked:[{d:iso(new Date(TODAY.getFullYear(),11,25)),why:'Christmas Day'},{d:iso(new Date(TODAY.getFullYear()+1,0,1)),why:"New Year's Day"}]};
@@ -604,7 +604,7 @@ function timeline(ds,mode,flt){
  let h=`<div class="tl" style="--n:${n}"><div class="tlh">${mode=="a"?"<span></span>":`<span class="tlc">${roomSearch("board",flt)}</span>`}<div class="tlhours">`;
  for(let t=o;t<=c;t+=60)h+=`<span style="left:${pc(t)}">${hm(t)}</span>`;
  h+='</div></div>';
- PHYS().filter(r=>!flt||PH(room(flt)).includes(r.id)).forEach(r=>{const jn=[...new Set(comboOf(r.id).flatMap(c=>c.parts))].filter(p=>p!=r.id).map(p=>room(p).short.replace('Room ',''));
+ PHYS().filter(r=>!flt||PH(room(flt)).includes(r.id)).forEach(r=>{const jn=[...new Set(comboOf(r.id).flatMap(c=>c.parts))].filter(p=>p!=r.id).map(p=>room(p).short.replace('Lounge ',''));
   h+=`<div class="tlr"><div class="tln"><b>${esc(r.name)}</b><small>${r.cap} pax${jn.length?' · joins '+esc(jn.join(', ')):' · '+esc(r.kind)}</small></div><div class="tlt">`;
   for(let t=o;t<c;t+=30){const free=mode!='a'&&r.on&&!cl&&!clash(r.id,ds,t,t+30);
    h+=free?`<button class="c" data-act="avslot" data-v="${r.id}|${t}" aria-label="Book ${esc(r.name)} at ${hm(t)}"></button>`:'<span class="c"></span>'}
@@ -741,7 +741,7 @@ document.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey)||!e.target.clos
 document.addEventListener('dblclick',e=>{if(!e.target.closest?.('#plan')||e.target.closest('.pin,.rm'))return;const[X,Y]=toSvg(VB,e.clientX,e.clientY);flyVB(zoomAt(VB,.6,X,Y))});
 function pinfo(){const r=room(S.pv);if(!r||!LAY[r.id])return'';
  const s=roomNow(r,liveCtx()),cbs=comboOf(r.id);
- return `<button class="pclose" data-act="pclose" aria-label="Close room details">×</button><h3>${esc(r.name)}</h3><p>${esc(r.kind)} · ${r.cap} seats · ${r.fac.map(f=>FS[f]).join(', ')}</p><div class="st ${s.res?'res':s.k}"><i></i>${s.t}</div>
+ return `<button class="pclose" data-act="pclose" aria-label="Close lounge details">×</button><h3>${esc(r.name)}</h3><p>${esc(r.kind)} · ${r.cap} seats · ${r.fac.map(f=>FS[f]).join(', ')}</p><div class="st ${s.res?'res':s.k}"><i></i>${s.t}</div>
  ${cbs.length?`<p style="margin:10px 0 4px;color:var(--ink)">Movable partition: also bookable as</p><div class="acts">${cbs.map(cb=>`<button class="btn wh sm" data-act="bookroom" data-v="${cb.id}" ${isOn(cb)?'':'disabled'}>${esc(cb.name)} · ${cb.cap}</button>`).join('')}</div>`:''}
  <div class="ctas" style="margin-top:14px;align-items:center"><button class="btn pri" data-act="bookroom" data-v="${r.id}" ${isOn(r)?'':'disabled'}>Book ${esc(r.short||r.name)}</button><span class="ty">${ROLE=='s'?'Free for staff':RM(r.rate)+' per hour'}</span></div>`}
 /* ---------- 3D floor plan: three.js on WebGL2. The SVG plan above is the fallback when WebGL2 or the library is unavailable. ---------- */
@@ -778,7 +778,7 @@ function drawTV(s,now){const g=s.ctx,W=320,H=180,F='Inter,system-ui,sans-serif';
  s.tex.needsUpdate=true}
 function init3D(){const T=THREE,red=RED();if(T.ColorManagement)T.ColorManagement.legacyMode=false;
  const box=document.createElement('div');box.className='p3';
- box.innerHTML='<canvas role="img" aria-label="3D model of Level 13. Drag to rotate, scroll to zoom, tap a room for details."></canvas><div class="pins"></div>';
+ box.innerHTML='<canvas role="img" aria-label="3D model of Level 13. Drag to rotate, scroll to zoom, tap a lounge for details."></canvas><div class="pins"></div>';
  const cv=box.querySelector('canvas'),pinsEl=box.querySelector('.pins');
  const gl=cv.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'});
  const R=new T.WebGLRenderer({canvas:cv,context:gl,antialias:true,alpha:true});
@@ -965,45 +965,45 @@ function vBook(){
  const st=ROLE=='s',ph=PHYS(),on=ph.filter(r=>r.on),c=liveCtx(),free=on.filter(r=>roomNow(r,c).k=='free').length,caps=ROOMS.filter(isOn).map(r=>r.cap),rates=ROOMS.filter(isOn).map(r=>r.rate);
  const myUp=B.filter(b=>b.mine&&b.type=='staff'&&ACT.includes(b.status)&&(b.date>tISO||(b.date==tISO&&b.end>nowMin()))).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
  const myPend=myUp.filter(b=>b.status=='pending'||b.x).length;
- const mq=(st?['Free for OSK staff','Book any room on Level 13','Approvals tracked for you','See who has which room','Partitions open for bigger groups','Extend a meeting that runs over']
+ const mq=(st?['Free for OSK staff','Book any lounge on Level 13','Approvals tracked for you','See who has which lounge','Partitions open for bigger groups','Extend a meeting that runs over']
   :['Up to '+Math.max(...caps)+' seats with partitions open','Video conferencing','Confirmed instantly','Pay with FPX, card or DuitNow','Free cancellation up to '+SET.cancelHrs+' hrs','Level 13, Plaza OSK']).map(t=>`<span>${t}</span><em>•</em>`).join('');
  const copy=st?`<span class="loc-pill"><b>OSK staff</b>Signed in as ${esc(ME.name)} · ${esc(ME.dept)}</span>
-  <h1>Hi ${esc(ME.name.split(' ')[0])}, which room today?</h1>
-  <p>Book any of the ${ph.length} rooms on Level 13 at no charge. ${SET.staffApproval?'Your request holds the slot until an admin approves it.':'Bookings are confirmed instantly.'}</p>
-  <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a room</button><a class="btn wh big" href="#staff-bookings">My bookings${myUp.length?` (${myUp.length})`:''}</a></div>
+  <h1>Hi ${esc(ME.name.split(' ')[0])}, which lounge today?</h1>
+  <p>Book any of the ${ph.length} lounges on Level 13 at no charge. ${SET.staffApproval?'Your request holds the slot until an admin approves it.':'Bookings are confirmed instantly.'}</p>
+  <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a lounge</button><a class="btn wh big" href="#staff-bookings">My bookings${myUp.length?` (${myUp.length})`:''}</a></div>
   <div class="trust"><span><i></i>No charge for staff</span><span><i></i>${myPend} request${myPend==1?'':'s'} awaiting approval</span><span><i></i>${openTxt()}</span></div>`
   :`<span class="loc-pill"><b>Level 13</b>Plaza OSK, Jalan Ampang</span>
-  <h1>Meeting rooms in the heart of KL. <span class="hlt">Book in a minute.</span></h1>
-  <p>${ph.length} rooms on one floor, from ${Math.min(...caps)}-seat interview rooms to ${Math.max(...caps)} seats with the partitions open. Pay online and you're confirmed on the spot.</p>
-  <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a room</button><a class="btn wh big" href="#availability">See today's availability</a></div>
+  <h1>Meeting lounges in the heart of KL. <span class="hlt">Book in a minute.</span></h1>
+  <p>${ph.length} lounges on one floor, from ${Math.min(...caps)}-seat interview lounges to ${Math.max(...caps)} seats with the partitions open. Pay online and you're confirmed on the spot.</p>
+  <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a lounge</button><a class="btn wh big" href="#availability">See today's availability</a></div>
   <div class="trust"><span><i></i>From ${RM(Math.min(...rates))}/hr</span><span><i></i>Instant confirmation</span><span><i></i>Free cancellation up to ${SET.cancelHrs} hrs before</span></div>`;
  const stepsStaff=`<div class="hcard"><h3>How staff booking works</h3><p>No charge. Every request is checked by the admin team.</p><ol>
-   <li><span><b>Pick a room and time</b><span>See what's free on the floor plan or the availability board.</span></span></li>
+   <li><span><b>Pick a lounge and time</b><span>See what's free on the floor plan or the availability board.</span></span></li>
    <li><span><b>Send your request</b><span>Your staff ID is filled in for you. The slot is held while you wait.</span></span></li>
    <li><span><b>Get approved</b><span>You'll get an email as soon as an admin approves or declines.</span></span></li>
-   <li><span><b>Running over?</b><span>Extend from My bookings if the room is free after you.</span></span></li></ol></div>`;
+   <li><span><b>Running over?</b><span>Extend from My bookings if the lounge is free after you.</span></span></li></ol></div>`;
  const nextCard=`<div class="hcard g"><h3>Your upcoming bookings</h3><p>${myUp.length?'Your next meetings on Level 13.':'Nothing booked yet.'}</p><div class="alist">${myUp.slice(0,3).map(b=>`<div class="aitem"><div><b>${esc(b.title)}</b><p>${esc(room(b.room).name)} · ${fmtS(b.date)}, ${hm(b.start)}–${hm(b.end)}${b.x?' · extension pending':''}</p></div>${pill(b.status)}</div>`).join('')}</div>
    <a class="btn gh" href="#staff-bookings" style="margin-top:14px">See all my bookings</a></div>`;
  const stepsGuest=`<div class="hcard g"><h3>How booking works</h3><p>Three steps and you're confirmed.</p><ol>
-   <li><span><b>Pick a room and time</b><span>Hourly rates are shown on every room.</span></span></li>
+   <li><span><b>Pick a lounge and time</b><span>Hourly rates are shown on every lounge.</span></span></li>
    <li><span><b>Pay securely</b><span>FPX online banking, card, DuitNow QR or Touch 'n Go eWallet.</span></span></li>
    <li><span><b>You're booked</b><span>Receipt and calendar invite by email. Free cancellation up to ${SET.cancelHrs} hours before.</span></span></li>
-   <li><span><b>Need more time?</b><span>Extend from My bookings at the same hourly rate, if the room is free after you.</span></span></li></ol></div>`;
+   <li><span><b>Need more time?</b><span>Extend from My bookings at the same hourly rate, if the lounge is free after you.</span></span></li></ol></div>`;
  const incl=`<div class="hcard"><h3>Every booking includes</h3><p>Everything you need for a productive meeting.</p><ol>
-   <li><span><b>A table for the whole group</b><span>Rooms from ${Math.min(...caps)} to ${Math.max(...caps)} seats.</span></span></li>
-   <li><span><b>Screens and video calls</b><span>${PHYS().filter(r=>r.fac.includes('vc')).length} rooms have video conferencing; every room has a screen.</span></span></li>
+   <li><span><b>A table for the whole group</b><span>Lounges from ${Math.min(...caps)} to ${Math.max(...caps)} seats.</span></span></li>
+   <li><span><b>Screens and video calls</b><span>${PHYS().filter(r=>r.fac.includes('vc')).length} lounges have video conferencing; every lounge has a screen.</span></span></li>
    <li><span><b>A waiting lounge</b><span>Check in at the Level 13 concierge and wait in the lounge.</span></span></li></ol></div>`;
  $('#view').innerHTML=`<section class="vh">${sky()}<div class="vin"><div class="copy">${copy}</div>
-  <div class="planbox"><div class="pcap"><span class="live"><i></i>${free} of ${on.length} rooms free · ${c.label}</span><span class="legend" style="margin:0"><span class="st free"><i></i>Free</span><span class="st busy"><i></i>In use</span><span class="st res"><i></i>Reserved</span><span class="st off"><i></i>Maintenance</span><span class="st op"><i></i>Movable partition</span><span style="color:var(--mute)">· Drag to turn, scroll to zoom, press T for top view</span></span></div><div id="planwrap"></div><div class="zoom" role="group" aria-label="Floor plan view"><button class="ztop${T3.usedTop?' used':''}" data-act="ztop" aria-pressed="${!!T3.top}" aria-label="Top view" title="Top view (press T)">Top</button><button id="zin" data-act="zin" aria-label="Zoom in" title="Zoom in (or scroll, or pinch)">+</button><button id="zout" data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zreset" aria-label="Reset view" title="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button></div><div class="pinfo" id="pinfo"></div></div></div></section>
+  <div class="planbox"><div class="pcap"><span class="live"><i></i>${free} of ${on.length} lounges free · ${c.label}</span><span class="legend" style="margin:0"><span class="st free"><i></i>Free</span><span class="st busy"><i></i>In use</span><span class="st res"><i></i>Reserved</span><span class="st off"><i></i>Maintenance</span><span class="st op"><i></i>Movable partition</span><span style="color:var(--mute)">· Drag to turn, scroll to zoom, press T for top view</span></span></div><div id="planwrap"></div><div class="zoom" role="group" aria-label="Floor plan view"><button class="ztop${T3.usedTop?' used':''}" data-act="ztop" aria-pressed="${!!T3.top}" aria-label="Top view" title="Top view (press T)">Top</button><button id="zin" data-act="zin" aria-label="Zoom in" title="Zoom in (or scroll, or pinch)">+</button><button id="zout" data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zreset" aria-label="Reset view" title="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button></div><div class="pinfo" id="pinfo"></div></div></div></section>
  <div class="marq" aria-hidden="true"><div>${mq+mq}</div></div>
- <div class="stats"><div><b>${ph.length}</b><span>meeting rooms</span></div><div><b>${Math.min(...caps)}–${Math.max(...caps)}</b><span>seats per room</span></div>${st?`<div><b>${ROOMS.filter(r=>r.parts).length}</b><span>combined layouts</span></div>`:`<div><b>${RM(Math.min(...rates))}</b><span>per hour, from</span></div>`}<div><b>${hm(SET.open*60)}–${hm(SET.close*60)}</b><span>${SET.weekends?'every day':'Monday to Friday'}</span></div></div>
- ${st?'<section class="bkband" id="booking"><div class="band2" id="havail"></div></section>':`<section class="band2" id="rooms"><div class="shd"><div><h2>${ph.length} rooms, one floor</h2><p>Movable partitions join Room 1 &amp; 2, and Rooms 7, 8 and 9 in any combination, for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
-  <div class="gnav"><button data-act="gal" data-v="-1" aria-label="Previous rooms">‹</button><button data-act="gal" data-v="1" aria-label="Next rooms">›</button></div></div><div class="gal" id="gal"></div></section>
+ <div class="stats"><div><b>${ph.length}</b><span>meeting lounges</span></div><div><b>${Math.min(...caps)}–${Math.max(...caps)}</b><span>seats per lounge</span></div>${st?`<div><b>${ROOMS.filter(r=>r.parts).length}</b><span>combined layouts</span></div>`:`<div><b>${RM(Math.min(...rates))}</b><span>per hour, from</span></div>`}<div><b>${hm(SET.open*60)}–${hm(SET.close*60)}</b><span>${SET.weekends?'every day':'Monday to Friday'}</span></div></div>
+ ${st?'<section class="bkband" id="booking"><div class="band2" id="havail"></div></section>':`<section class="band2" id="rooms"><div class="shd"><div><h2>${ph.length} lounges, one floor</h2><p>Movable partitions join Lounge 1 &amp; 2, and Lounges 7, 8 and 9 in any combination, for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
+  <div class="gnav"><button data-act="gal" data-v="-1" aria-label="Previous lounges">‹</button><button data-act="gal" data-v="1" aria-label="Next lounges">›</button></div></div><div class="gal" id="gal"></div></section>
  <section class="bkband" id="booking"><div class="band2" id="bk"></div></section>`}
  <section class="band2">${st?`<div class="how">${stepsStaff+nextCard}</div>`:infoV()}
   <div class="locb"><div><h3>Address</h3><p>Level 13, Plaza OSK<br>Jalan Ampang, 50450 Kuala Lumpur</p></div>
    <div><h3>Getting here</h3><p>Opposite Ampang Park, a two-minute walk from Ampang Park LRT and MRT.</p></div>
-   <div><h3>On arrival</h3><p>${st?'Meet your guests at the Level 13 concierge. Report room issues to the admin team.':'Take the lift to Level 13 and check in at the concierge with your booking reference.'}</p></div></div></section>
+   <div><h3>On arrival</h3><p>${st?'Meet your guests at the Level 13 concierge. Report lounge issues to the admin team.':'Take the lift to Level 13 and check in at the concierge with your booking reference.'}</p></div></div></section>
  ${st?'':'<section class="bkband" id="avail"><div class="band2" id="havail"></div></section>'}`;
  load3D();planFirst=true;renderPlan();renderGal();renderBk();renderHomeAvail();
  /* staff: one page - the nav highlights Room availability while the board is in view */
@@ -1022,14 +1022,14 @@ function renderGal(){const g=$('#gal');if(!g)return;
 function renderBk(){const bk=$('#bk');if(!bk)return;
  if(!S.date||closed(S.date))S.date=firstOpen();
  const g=S.who=='guest',r=room(S.room),list=ROOMS.filter(x=>x.cap>=S.cap&&S.fac.every(f=>x.fac.includes(f)));
- let h=`<div class="whohd"><div><h2 style="font-size:clamp(30px,3.4vw,44px);line-height:1.05;margin:0 0 8px">${g?'Book in under a minute':'Request a room'}</h2><p style="margin:0;color:var(--mute);font-size:17px">${g?'Guests pay online when booking and are confirmed straight away.':SET.staffApproval?'Free for OSK staff. Your request holds the slot until an admin approves it.':'Free for OSK staff, confirmed instantly.'}</p></div>
+ let h=`<div class="whohd"><div><h2 style="font-size:clamp(30px,3.4vw,44px);line-height:1.05;margin:0 0 8px">${g?'Book in under a minute':'Request a lounge'}</h2><p style="margin:0;color:var(--mute);font-size:17px">${g?'Guests pay online when booking and are confirmed straight away.':SET.staffApproval?'Free for OSK staff. Your request holds the slot until an admin approves it.':'Free for OSK staff, confirmed instantly.'}</p></div>
  <span class="loc-pill"><b>${g?'Guest':'Staff'}</b>${g?esc(GME.name)+' · '+esc(GME.org):esc(ME.name)+' · '+esc(ME.sid)}</span></div>
  <div class="book"><div class="steps">
- <section class="step" id="st1"><h2><span class="n">1</span>Choose a room<span class="rsh">${roomSearch("bk",S.room)}</span><span class="hint" style="margin-left:0">${list.length} of ${ROOMS.length} shown</span></h2>
+ <section class="step" id="st1"><h2><span class="n">1</span>Choose a lounge<span class="rsh">${roomSearch("bk",S.room)}</span><span class="hint" style="margin-left:0">${list.length} of ${ROOMS.length} shown</span></h2>
  <div class="chips"><span class="lb">Seats</span>${[[0,'Any'],[4,'4+'],[8,'8+'],[12,'12+'],[16,'16+']].map(([v,l])=>`<button class="chip" data-act="capf" data-v="${v}" aria-pressed="${S.cap==v}">${l}</button>`).join('')}
  <span class="sep"></span>${['vc','tv','wb','pj'].map(k=>`<button class="chip" data-act="facf" data-v="${k}" aria-pressed="${S.fac.includes(k)}">${FS[k]}</button>`).join('')}</div>
  <div class="tiles">${list.map(x=>{const sel=S.room==x.id;return `<button class="tile${sel?' sel':''}" data-act="room" data-v="${x.id}" ${isOn(x)?'':'disabled'} aria-pressed="${sel}"><span class="ti">${miniSvg(x)}</span>
-  <span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${x.cap} seats</small><small>${isOn(x)?x.fac.map(f=>FS[f]).join(' · '):'Under maintenance'}</small>${g?`<span class="rate">${RM(x.rate)}<small style="display:inline"> /hr</small></span>`:''}</span></button>`}).join('')||'<p class="empty">No room matches these filters.</p>'}</div></section>`;
+  <span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${x.cap} seats</small><small>${isOn(x)?x.fac.map(f=>FS[f]).join(' · '):'Under maintenance'}</small>${g?`<span class="rate">${RM(x.rate)}<small style="display:inline"> /hr</small></span>`:''}</span></button>`}).join('')||'<p class="empty">No lounge matches these filters.</p>'}</div></section>`;
  if(r){const full=(SET.close-SET.open)*60,durs=[30,60,90,120,180,240].filter(d=>d<=SET.maxDur&&d<full);if(SET.maxDur>=full)durs.push(full);if(S.dur&&!durs.includes(S.dur)&&S.dur<=SET.maxDur){durs.push(S.dur);durs.sort((a,b)=>a-b)}
   h+=`<section class="step" id="st2"><h2><span class="n">2</span>Select a date</h2>${dateStrip(S.date,'date')}</section>
   <section class="step" id="st3"><h2><span class="n">3</span>How long?</h2><div class="opts">${durs.map(d=>`<button class="opt" data-act="dur" data-v="${d}" aria-pressed="${S.dur==d}">${d==full?'Full day':durTxt(d)}</button>`).join('')}</div></section>
@@ -1053,12 +1053,12 @@ function sum(){
  const r=room(S.room),g=S.who=='guest',ready=r&&S.start!=null;
  const row=(k,v)=>`<div><dt>${k}</dt><dd>${v??'—'}</dd></div>`;
  return `<div class="hd"><h3>Booking summary</h3><small>Level 13, Plaza OSK</small></div><div class="bd"><dl class="rows">
- ${row('Booking as',g?'Outside guest':'OSK staff')}${row('Room',r?esc(r.name)+' · '+r.cap+' pax':null)}${row('Date',r?fmtD(S.date):null)}
+ ${row('Booking as',g?'Outside guest':'OSK staff')}${row('Lounge',r?esc(r.name)+' · '+r.cap+' pax':null)}${row('Date',r?fmtD(S.date):null)}
  ${row('Time',ready?hm(S.start)+' – '+hm(S.start+S.dur):null)}${row('Duration',durTxt(S.dur))}${row('Attendees',S.f.pax?esc(S.f.pax):null)}
  ${g?row('Rate',r?RM(r.rate)+' /hr':null):row('Approval',SET.staffApproval?'Required':'Not required')}</dl>
  <div class="total"><span>${g?'Total':'Charge'}</span><b>${g?RM(ready?price():0):'RM0'}</b></div>
  <button class="btn pri block" data-act="submit" ${ready?'':'disabled'}>${g?(ready?'Pay '+RM(price())+' & confirm':'Pay & confirm'):(SET.staffApproval?'Submit for approval':'Confirm booking')}</button>
- <p class="sumerr" id="sumerr" role="alert">${ready?'':'Choose a room, date and time to continue.'}</p></div>`}
+ <p class="sumerr" id="sumerr" role="alert">${ready?'':'Choose a lounge, date and time to continue.'}</p></div>`}
 
 function submit(){
  const g=S.who=='guest',r=room(S.room),err=$('#sumerr');
@@ -1067,7 +1067,7 @@ function submit(){
  const miss=req.filter(k=>!String(S.f[k]??'').trim()),bad=S.f.email&&!/^\S+@\S+\.\S+$/.test(S.f.email);
  document.querySelectorAll('[data-f]').forEach(i=>i.classList.toggle('err',miss.includes(i.dataset.f)||(i.dataset.f=='email'&&bad)));
  if(miss.length||bad){err.textContent=miss.length?'Please fill in the highlighted fields.':'Please enter a valid email address.';document.querySelector('.err')?.scrollIntoView({block:'center',behavior:'smooth'});return}
- const pax=+S.f.pax;if(pax<1||pax>r.cap){err.textContent=`${r.name} seats up to ${r.cap}. Adjust attendees or pick a larger room.`;return}
+ const pax=+S.f.pax;if(pax<1||pax>r.cap){err.textContent=`${r.name} seats up to ${r.cap}. Adjust attendees or pick a larger lounge.`;return}
  if(clash(r.id,S.date,S.start,S.start+S.dur)){err.textContent='Sorry, that slot was just taken. Pick another time.';return}
  const b={room:r.id,date:S.date,start:S.start,end:S.start+S.dur,type:S.who,name:S.f.name.trim(),org:g?(S.f.org||'—'):S.f.dept,email:S.f.email.trim(),phone:S.f.phone||'',sid:g?'':S.f.sid,
   title:S.f.title.trim(),pax,notes:S.f.notes||'',amount:g?price():0,mine:true,created:Date.now()};
@@ -1079,13 +1079,13 @@ function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
  S.start=null;S.f.title='';S.f.notes='';S.f.pax='';renderBk();renderPlan();renderHomeAvail();
  modal(`<div class="okic${p?' wait':''}">${p?icoWait:icoOk}</div><h2>${p?'Request sent for approval':'Booking confirmed'}</h2>
  <p>${p?`The slot is held for you. We'll email <b>${esc(b.email)}</b> once an admin approves or declines it.`:`Payment received. Your receipt and calendar invite will be emailed to <b>${esc(b.email)}</b>.`}</p>
- <dl class="rows"><div><dt>Reference</dt><dd><span class="ref">${id}</span></dd></div><div><dt>Room</dt><dd>${esc(r.name)}, Level 13</dd></div><div><dt>Date</dt><dd>${fmtD(b.date)}</dd></div>
+ <dl class="rows"><div><dt>Reference</dt><dd><span class="ref">${id}</span></dd></div><div><dt>Lounge</dt><dd>${esc(r.name)}, Level 13</dd></div><div><dt>Date</dt><dd>${fmtD(b.date)}</dd></div>
  <div><dt>Time</dt><dd>${hm(b.start)} – ${hm(b.end)}</dd></div><div><dt>Status</dt><dd>${pill(b.status)}</dd></div>${b.amount?`<div><dt>Paid</dt><dd>${RM(b.amount)} · ${esc(b.paid)}</dd></div>`:''}</dl>
- <div class="mact"><button class="btn gh" data-act="close">Book another room</button><a class="btn dk" href="#${ROLE=='s'?'staff-bookings':'my-bookings'}" data-act="close">View my bookings</a></div>`)}
+ <div class="mact"><button class="btn gh" data-act="close">Book another lounge</button><a class="btn dk" href="#${ROLE=='s'?'staff-bookings':'my-bookings'}" data-act="close">View my bookings</a></div>`)}
 
 /* ---------- STAFF: the home page scrolls straight into room availability; a free box opens a short booking form ---------- */
 function renderHomeAvail(){const el=$('#havail');if(!el)return;if(!AV.date||closed(AV.date))AV.date=firstOpen();
- const st=ROLE=='s';el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Room availability</h2><p>All ${PHYS().length} rooms on Level 13${st?', with who has booked each room':' at a glance'}.</p></div></div>
+ const st=ROLE=='s';el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Lounge availability</h2><p>All ${PHYS().length} lounges on Level 13${st?', with who has booked each lounge':' at a glance'}.</p></div></div>
  ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0">${st?'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
  <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,st?'s':'v',AVF)}</div>`}
 const SB={};
@@ -1098,7 +1098,7 @@ function sbModal(){const r=room(SB.id),ap=SET.staffApproval,ds=[...new Set([30,6
  <label><span>Attendees</span><input id="sbp" type="number" min="1" max="${r.cap}" inputmode="numeric" value="${SB.pax}"></label></div>
  <details class="qnote"${SB.note?' open':''}><summary>Add a note for the admin team</summary><textarea id="sbn" placeholder="Catering, layout, equipment…">${esc(SB.note)}</textarea></details>
  <p class="note">Booking as ${esc(ME.name)} · ${esc(ME.sid)} · ${esc(ME.dept)}</p>${ap?'<p class="warn">The slot is held for you until an admin approves it.</p>':''}<p class="sumerr" id="sberr" role="alert"></p>
- <div class="mact"><button class="btn gh" data-act="close">Cancel</button><button class="btn pri" data-act="sbbook">${ap?'Send request':'Book room'}</button></div>`);setTimeout(()=>$('#sbt')?.focus(),40)}
+ <div class="mact"><button class="btn gh" data-act="close">Cancel</button><button class="btn pri" data-act="sbbook">${ap?'Send request':'Book lounge'}</button></div>`);setTimeout(()=>$('#sbt')?.focus(),40)}
 function sbKeep(){SB.title=$('#sbt')?.value||'';SB.pax=+$('#sbp')?.value||SB.pax;SB.note=$('#sbn')?.value||''}
 function staffBook(){const r=room(SB.id),ti=$('#sbt'),t=ti.value.trim(),pi=$('#sbp'),pax=+pi.value,err=$('#sberr');
  if(!t){ti.classList.add('err');err.textContent='Add a meeting title.';ti.focus();return}
@@ -1139,25 +1139,25 @@ const IC={cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h1
  ppl:'<circle cx="9" cy="9" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="10" r="2.3"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4"/>',
  tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/>',sofa:'<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3z"/><path d="M6 18v2M18 18v2"/>'};
 function infoV(){const caps=ROOMS.filter(isOn).map(r=>r.cap),rates=ROOMS.filter(isOn).map(r=>r.rate),vc=PHYS().filter(r=>r.fac.includes('vc')).length;
- const it=[['cal','Pick a room and time',`From ${RM(Math.min(...rates))}/hr, rates on every room`],['card','Pay securely',"FPX, card, DuitNow QR or Touch 'n Go"],
+ const it=[['cal','Pick a lounge and time',`From ${RM(Math.min(...rates))}/hr, rates on every lounge`],['card','Pay securely',"FPX, card, DuitNow QR or Touch 'n Go"],
   ['ok','Confirmed instantly','Receipt and calendar invite by email'],['undo','Free cancellation',`Up to ${SET.cancelHrs} hrs before your booking`],
   ['clock','Need more time?','Extend from My bookings, same hourly rate'],['ppl',`${Math.min(...caps)} to ${Math.max(...caps)} seats`,'Partitions open for bigger groups'],
-  ['tv','Screens and video calls',`${vc} rooms with video conferencing`],['sofa','Waiting lounge','Check in at the Level 13 concierge']];
+  ['tv','Screens and video calls',`${vc} lounges with video conferencing`],['sofa','Waiting lounge','Check in at the Level 13 concierge']];
  return `<div class="info"><div class="ihd"><h3>Information</h3><span>Good to know before you book</span></div><div class="igrid">${it.map(([k,t,d])=>`<div class="iit"><span class="iic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg></span><span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div></div>`}
 
 /* room search dropdown: on the availability board it filters the rows, in booking step 1 it picks the room */
 let AVF=null;const RS={inp:null,ctx:'',items:[],act:0};
 const ICS='<svg class="rsic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>';
 function roomSearch(ctx,sel){const r=sel&&room(sel);
- return `<span class="rsx" data-ctx="${ctx}">${ICS}<input class="rsi" type="text" value="${r?esc(r.name):''}" data-sel="${r?esc(r.name):''}" placeholder="${ctx=='board'?'Search':'Search rooms'}" aria-label="Search rooms" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="rspanel">${r?`<button class="rsclr" data-act="rsclear" data-v="${ctx}" aria-label="Show all rooms">×</button>`:'<svg class="rsic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}</span>`}
+ return `<span class="rsx" data-ctx="${ctx}">${ICS}<input class="rsi" type="text" value="${r?esc(r.name):''}" data-sel="${r?esc(r.name):''}" placeholder="${ctx=='board'?'Search':'Search lounges'}" aria-label="Search lounges" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="rspanel">${r?`<button class="rsclr" data-act="rsclear" data-v="${ctx}" aria-label="Show all lounges">×</button>`:'<svg class="rsic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}</span>`}
 function rsPanel(){let p=$('#rspanel');if(!p){p=document.createElement('div');p.id='rspanel';p.className='rsp';p.setAttribute('role','listbox');p.hidden=true;document.body.append(p);
  p.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('.rso');if(o&&!o.classList.contains('dis'))rsChoose(o.dataset.id)})}return p}
 function rsPlace(){const p=rsPanel();if(!RS.inp?.isConnected)return rsClose();const r=RS.inp.closest('.rsx').getBoundingClientRect(),w=Math.max(r.width,260),below=innerHeight-r.bottom>220;
  p.style.width=w+'px';p.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';p.style.top=below?r.bottom+6+'px':'';p.style.bottom=below?'':innerHeight-r.top+6+'px'}
 function rsRender(){const p=rsPanel(),i=RS.inp,q=(i.value===i.dataset.sel?'':i.value).trim().toLowerCase(),bk=RS.ctx=='bk';
- RS.items=(!bk&&!q?[{id:'',name:'All rooms',sub:PHYS().length+' rooms'}]:[]).concat(ROOMS.filter(r=>!q||[r.name,r.short,r.kind,r.cap+' seats',r.cap+' pax'].join(' ').toLowerCase().includes(q)).map(r=>({id:r.id,name:r.name,sub:`${r.cap} seats · ${r.kind}${isOn(r)?'':' · maintenance'}`,dis:bk&&!isOn(r)})));
+ RS.items=(!bk&&!q?[{id:'',name:'All lounges',sub:PHYS().length+' lounges'}]:[]).concat(ROOMS.filter(r=>!q||[r.name,r.short,r.kind,r.cap+' seats',r.cap+' pax'].join(' ').toLowerCase().includes(q)).map(r=>({id:r.id,name:r.name,sub:`${r.cap} seats · ${r.kind}${isOn(r)?'':' · maintenance'}`,dis:bk&&!isOn(r)})));
  RS.act=Math.max(0,Math.min(RS.act,RS.items.length-1));
- p.innerHTML=RS.items.map((o,k)=>`<div class="rso${k==RS.act?' on':''}${o.dis?' dis':''}" role="option" aria-selected="${k==RS.act}" data-id="${o.id}"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></div>`).join('')||'<div class="rsn">No room matches</div>';
+ p.innerHTML=RS.items.map((o,k)=>`<div class="rso${k==RS.act?' on':''}${o.dis?' dis':''}" role="option" aria-selected="${k==RS.act}" data-id="${o.id}"><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></div>`).join('')||'<div class="rsn">No lounge matches</div>';
  p.hidden=false;rsPlace();p.querySelector('.rso.on')?.scrollIntoView({block:'nearest'})}
 function rsClose(){const p=$('#rspanel');if(p)p.hidden=true;RS.inp?.setAttribute('aria-expanded','false');RS.inp=null}
 function rsChoose(id){const ctx=RS.ctx,i=RS.inp;rsClose();i?.blur();
@@ -1176,7 +1176,7 @@ addEventListener('scroll',()=>{if(RS.inp)rsPlace()},{passive:true,capture:true})
 const AV={date:null};let MT='up';
 function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S.date:firstOpen();
  const st=ROLE=='s';
- $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Room availability</h1><p>All ${PHYS().length} rooms on Level 13 at a glance${st?', with who has booked each room':''}.</p></div></div></section>
+ $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Lounge availability</h1><p>All ${PHYS().length} lounges on Level 13 at a glance${st?', with who has booked each lounge':''}.</p></div></div></section>
  <div class="wrap">${dateStrip(AV.date,'avdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span>${st?'<span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
  <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div>
  <div class="tlwrap">${timeline(AV.date,st?'s':'v',AVF)}</div></div>`}
@@ -1191,8 +1191,8 @@ function vMine(){const up=b=>b.date>tISO||(b.date==tISO&&b.end>nowMin()),s=ROLE=
  const acts=b=>`<div class="acts">${canX(b)?`<button class="btn gh sm" data-act="extend" data-v="${b.id}">Extend time</button>`:''}${b.x?`<button class="btn gh sm" data-act="xwd" data-v="${b.id}">Withdraw extension</button>`:''}<button class="btn bad sm" data-act="cancel" data-v="${b.id}">Cancel</button></div>`;
  $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>My bookings</h1><p>${s?`Signed in as ${esc(ME.name)} (${esc(ME.sid)}), ${esc(ME.dept)}.`:`Signed in as ${esc(GME.name)}, ${esc(GME.org)}. Receipts are sent to ${esc(GME.email)}.`}</p></div></div></section>
  <div class="wrap"><div class="tabs"><button class="chip" data-act="mtab" data-v="up" aria-pressed="${MT=='up'}">Upcoming</button><button class="chip" data-act="mtab" data-v="past" aria-pressed="${MT=='past'}">Past &amp; cancelled</button></div>
- ${MT=='up'?`<p class="note" style="margin:0 0 14px">Running over? Use <b>Extend time</b> on a confirmed booking, as long as the room is free after you. ${s?(SET.extApproval?'Staff extensions go to the admin team for approval; the extra time is held while you wait.':'Extensions are added straight away.'):"Extra time is charged at the room's hourly rate."}</p>`:''}
- <div class="mine">${list.map(b=>bCard(b,MT=='up'?acts(b):'')).join('')||`<p class="empty">${MT=='up'?`No upcoming bookings. <a href="#${s?'staff':'book'}">Book a room</a>`:'Nothing here yet.'}</p>`}</div></div>`}
+ ${MT=='up'?`<p class="note" style="margin:0 0 14px">Running over? Use <b>Extend time</b> on a confirmed booking, as long as the lounge is free after you. ${s?(SET.extApproval?'Staff extensions go to the admin team for approval; the extra time is held while you wait.':'Extensions are added straight away.'):"Extra time is charged at the lounge's hourly rate."}</p>`:''}
+ <div class="mine">${list.map(b=>bCard(b,MT=='up'?acts(b):'')).join('')||`<p class="empty">${MT=='up'?`No upcoming bookings. <a href="#${s?'staff':'book'}">Book a lounge</a>`:'Nothing here yet.'}</p>`}</div></div>`}
 const X={id:null,m:0};
 function extendAsk(id,sel){const b=B.find(x=>x.id==id),r=room(b.room),g=b.type=='guest',c=SET.close*60;
  const opts=[30,60,90,120].map(m=>{const to=b.end+m;let why='';
@@ -1205,7 +1205,7 @@ function extendAsk(id,sel){const b=B.find(x=>x.id==id),r=room(b.room),g=b.type==
  <div class="opts">${opts.map(o=>`<button class="opt o2" data-act="xpick" data-v="${o.m}" aria-pressed="${o.m==X.m}" ${o.why?'disabled':''}><b>+${durTxt(o.m)}</b><small>${o.why||'Until '+hm(o.to)+(g?' · '+cost(o.m):'')}</small></button>`).join('')}</div>
  ${pk?`<dl class="rows" style="margin-top:16px"><div><dt>New time</dt><dd>${hm(b.start)} – ${hm(pk.to)}</dd></div>${g?`<div><dt>Extra charge</dt><dd>${cost(pk.m)} · ${PAY[S.pay]}</dd></div>`:''}</dl>
   ${appr?`<p class="warn">An admin needs to approve this. Until then your booking still ends at ${hm(b.end)}, and the extra time is held for you.</p>`:''}`
-  :`<p class="warn">${esc(r.name)} isn't free after ${hm(b.end)}. Try booking another room for the rest of your meeting.</p>`}
+  :`<p class="warn">${esc(r.name)} isn't free after ${hm(b.end)}. Try booking another lounge for the rest of your meeting.</p>`}
  <div class="mact"><button class="btn gh" data-act="close">Keep current time</button><button class="btn pri" data-act="doextend" ${pk?'':'disabled'}>${!pk?'Extend':g?'Pay '+cost(pk.m)+' & extend':appr?'Request extension':'Extend meeting'}</button></div>`)}
 function xDone(b,e,p){route();
  modal(`<div class="okic${p?' wait':''}">${p?icoWait:icoOk}</div><h2>${p?'Extension requested':'Meeting extended'}</h2>
@@ -1235,22 +1235,22 @@ function aDash(m){const today=B.filter(b=>b.date==tISO&&ACT.includes(b.status)),
  const q=[...p.map(b=>[b,0]),...px.map(b=>[b,1])].sort(([a],[b])=>a.date.localeCompare(b.date)||a.start-b.start);
  m.innerHTML=`<div class="ph"><div><h1>${today.length} meetings today, ${n} request${n==1?'':'s'} waiting</h1><p>${fmtD(tISO)} · Level 13, Plaza OSK</p></div><a class="btn pri" href="#admin-approvals">Review requests</a></div>
  <div class="kpis"><div class="kpi hl"><small>Pending approvals</small><b>${n}</b><span>${p.length} bookings · ${px.length} extensions</span></div>
- <div class="kpi"><small>Bookings today</small><b>${today.length}</b><span>${new Set(today.flatMap(b=>PH(room(b.room)))).size} rooms in use${xt?` · ${xt} extended`:''}</span></div>
- <div class="kpi"><small>Utilisation today</small><b>${Math.round(ut*100)}%</b><span>of open hours, ${act.length} active rooms</span></div>
+ <div class="kpi"><small>Bookings today</small><b>${today.length}</b><span>${new Set(today.flatMap(b=>PH(room(b.room)))).size} lounges in use${xt?` · ${xt} extended`:''}</span></div>
+ <div class="kpi"><small>Utilisation today</small><b>${Math.round(ut*100)}%</b><span>of open hours, ${act.length} active lounges</span></div>
  <div class="kpi"><small>Guest revenue</small><b>${RM(rev)}</b><span>Last 30 days</span></div></div>
  <div class="dnav"><h2>Today on Level 13</h2><a class="btn gh sm" href="#admin-calendar">Open calendar</a></div>
  <div class="legend"><span><span class="lg ap"></span>Staff</span><span><span class="lg gs"></span>Guest</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending</span></div>
  <div class="tlwrap">${timeline(tISO,'a')}</div>
  <div class="two"><div class="card"><h2>Needs approval <a class="btn gh sm" href="#admin-approvals">See all</a></h2><div class="alist">${q.slice(0,6).map(([b,x])=>`<div class="aitem"><div><b>${x?'Extension · ':''}${esc(b.title)}</b><p>${esc(b.name)} · ${esc(b.org)}</p><p>${esc(room(b.room).name)} · ${fmtS(b.date)}, ${hm(b.start)}–${x?`${hm(b.end)} → ${hm(b.x.to)} (+${b.x.mins} min)`:hm(b.end)}</p></div><div class="acts">${x?xBtns(b):aActs(b)}</div></div>`).join('')||'<p class="empty">All caught up.</p>'}</div></div>
- <div class="card"><h2>Room utilisation · next 5 working days</h2><div class="bars">${u7.map(([r,u])=>`<div class="bar"><span>${esc(r.name)}</span><div class="t"><i style="width:${(u*100).toFixed(1)}%"></i></div><em>${r.on?Math.round(u*100)+'%':'Off'}</em></div>`).join('')}</div></div></div>`}
+ <div class="card"><h2>Lounge utilisation · next 5 working days</h2><div class="bars">${u7.map(([r,u])=>`<div class="bar"><span>${esc(r.name)}</span><div class="t"><i style="width:${(u*100).toFixed(1)}%"></i></div><em>${r.on?Math.round(u*100)+'%':'Off'}</em></div>`).join('')}</div></div></div>`}
 
 function aAppr(m){const p=pending(),px=pendX(),n=p.length+px.length;
  m.innerHTML=`<div class="ph"><div><h1>Approvals</h1><p>${n} staff request${n==1?'':'s'} waiting: ${p.length} new booking${p.length==1?'':'s'}, ${px.length} extension${px.length==1?'':'s'}. Pending requests hold their time until you decide.</p></div>${n?'<button class="btn dk" data-act="approveall">Approve all</button>':''}</div>
  <h2 class="sh">New bookings</h2>
- ${p.length?`<div class="tcard"><table class="stack"><thead><tr><th>Ref</th><th>Requested by</th><th>Room</th><th>When</th><th>Meeting</th><th class="num">Pax</th><th>Action</th></tr></thead><tbody>
+ ${p.length?`<div class="tcard"><table class="stack"><thead><tr><th>Ref</th><th>Requested by</th><th>Lounge</th><th>When</th><th>Meeting</th><th class="num">Pax</th><th>Action</th></tr></thead><tbody>
  ${p.map(b=>`<tr><td><button class="btn gh sm" data-act="view" data-v="${b.id}">${b.id}</button></td><td>${who(b)}</td><td>${esc(room(b.room).name)}<small>${room(b.room).cap} seats</small></td><td>${when(b)}</td><td>${esc(b.title)}${b.notes?`<small>${esc(b.notes)}</small>`:''}</td><td class="num">${b.pax}</td><td><div class="acts">${aActs(b)}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No booking requests waiting.</p>'}
  <h2 class="sh">Extension requests</h2>
- ${px.length?`<div class="tcard"><table class="stack"><thead><tr><th>Ref</th><th>Requested by</th><th>Room</th><th>Booked</th><th>Extend to</th><th>Meeting</th><th>Action</th></tr></thead><tbody>
+ ${px.length?`<div class="tcard"><table class="stack"><thead><tr><th>Ref</th><th>Requested by</th><th>Lounge</th><th>Booked</th><th>Extend to</th><th>Meeting</th><th>Action</th></tr></thead><tbody>
  ${px.map(b=>`<tr><td><button class="btn gh sm" data-act="view" data-v="${b.id}">${b.id}</button></td><td>${who(b)}</td><td>${esc(room(b.room).name)}</td><td>${when(b)}</td><td><b class="nw">${hm(b.x.to)}</b><small>+${b.x.mins} min</small></td><td>${esc(b.title)}</td><td><div class="acts">${xBtns(b)}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No extension requests waiting.</p>'}`}
 
 function aBooks(m){
@@ -1259,8 +1259,8 @@ function aBooks(m){
  <select data-flt="when" aria-label="When"><option value="up">Upcoming</option><option value="past">Past</option><option value="">All dates</option></select>
  <select data-flt="st" aria-label="Status"><option value="">Any status</option>${Object.entries(STL).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
  <select data-flt="ty" aria-label="Type"><option value="">Staff &amp; guests</option><option value="staff">Staff</option><option value="guest">Guests</option></select>
- <select data-flt="rm" aria-label="Room"><option value="">All rooms</option>${ROOMS.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></div>
- <div class="tcard"><table class="stack"><thead><tr><th>Ref</th><th>When</th><th>Room</th><th>Booked by</th><th>Meeting</th><th>Status</th><th class="num">Amount</th><th>Action</th></tr></thead><tbody id="btb"></tbody></table></div><p class="note" id="bcount"></p>`;
+ <select data-flt="rm" aria-label="Lounge"><option value="">All lounges</option>${ROOMS.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></div>
+ <div class="tcard"><table class="stack"><thead><tr><th>Ref</th><th>When</th><th>Lounge</th><th>Booked by</th><th>Meeting</th><th>Status</th><th class="num">Amount</th><th>Action</th></tr></thead><tbody id="btb"></tbody></table></div><p class="note" id="bcount"></p>`;
  m.querySelectorAll('select[data-flt]').forEach(s=>s.value=FLT[s.dataset.flt]);fillBooks()}
 function filtered(){const q=FLT.q.toLowerCase(),nm=nowMin();
  return B.filter(b=>{const up=b.date>tISO||(b.date==tISO&&b.end>nm);
@@ -1279,20 +1279,20 @@ function aCal(m){const d=parse(CAL.date),cl=closed(CAL.date),n=B.filter(b=>b.dat
  <div class="tlwrap">${timeline(CAL.date,'a')}</div>`}
 
 function aRooms(m){const ph=PHYS(),cb=ROOMS.filter(r=>r.parts);
- m.innerHTML=`<div class="ph"><div><h1>Rooms</h1><p>${ph.length} rooms on Level 13 · ${ph.filter(r=>r.on).length} active · ${cb.length} combined layouts with the partition open</p></div><button class="btn pri" data-act="editroom" data-v="new">Add room</button></div>
- <div class="tcard"><table class="stack"><thead><tr><th>Room</th><th>Type</th><th class="num">Seats</th><th>Facilities</th><th class="num">Guest rate</th><th>Status</th><th>Action</th></tr></thead><tbody>
+ m.innerHTML=`<div class="ph"><div><h1>Lounges</h1><p>${ph.length} lounges on Level 13 · ${ph.filter(r=>r.on).length} active · ${cb.length} combined layouts with the partition open</p></div><button class="btn pri" data-act="editroom" data-v="new">Add lounge</button></div>
+ <div class="tcard"><table class="stack"><thead><tr><th>Lounge</th><th>Type</th><th class="num">Seats</th><th>Facilities</th><th class="num">Guest rate</th><th>Status</th><th>Action</th></tr></thead><tbody>
  ${ROOMS.map(r=>`<tr><td><b>${esc(r.name)}</b><small>${r.id}${r.parts?' · '+r.parts.map(p=>esc(room(p).short||room(p).name)).join(' + ')+', partition open':comboOf(r.id).length?' · movable partition':''}</small></td><td>${esc(r.kind)}</td><td class="num">${r.cap}</td><td><div class="fac">${r.fac.map(f=>`<i>${FS[f]}</i>`).join('')}</div></td><td class="num">${RM(r.rate)}/hr</td>
  <td>${isOn(r)?'<span class="pill p-approved">Active</span>':r.on?'<span class="pill p-cancelled">Part in maintenance</span>':'<span class="pill p-cancelled">Maintenance</span>'}</td>
  <td><div class="acts"><button class="btn gh sm" data-act="editroom" data-v="${r.id}">Edit</button><button class="btn gh sm" data-act="togroom" data-v="${r.id}">${r.on?'Set maintenance':'Activate'}</button></div></td></tr>`).join('')}</tbody></table></div>`}
-function roomForm(id){const n=id=='new',r=n?{name:'',kind:'Meeting room',cap:6,fac:['tv'],rate:80,on:true}:room(id);
- modal(`<h2>${n?'Add room':'Edit '+esc(r.name)}</h2><p>Level 13, Plaza OSK</p><div class="fgrid">
- <label class="full"><span>Room name <span class="rq">*</span></span><input id="rf-name" value="${esc(r.name)}"></label>
+function roomForm(id){const n=id=='new',r=n?{name:'',kind:'Meeting lounge',cap:6,fac:['tv'],rate:80,on:true}:room(id);
+ modal(`<h2>${n?'Add lounge':'Edit '+esc(r.name)}</h2><p>Level 13, Plaza OSK</p><div class="fgrid">
+ <label class="full"><span>Lounge name <span class="rq">*</span></span><input id="rf-name" value="${esc(r.name)}"></label>
  <label>Type<select id="rf-kind">${KINDS.map(k=>`<option${k==r.kind?' selected':''}>${k}</option>`).join('')}</select></label>
  <label><span>Seats <span class="rq">*</span></span><input id="rf-cap" type="number" min="1" value="${r.cap}"></label>
  <label>Guest rate (RM / hr)<input id="rf-rate" type="number" min="0" value="${r.rate}"></label>
  <label>Status<select id="rf-on"><option value="1"${r.on?' selected':''}>Active</option><option value="0"${r.on?'':' selected'}>Under maintenance</option></select></label>
  <div class="full"><div style="font-size:14px;font-weight:600;margin-bottom:8px">Facilities</div><div class="pays">${Object.entries(FS).map(([k,l])=>`<label class="pay"><input type="checkbox" class="rf-fac" value="${k}"${r.fac.includes(k)?' checked':''}>${l}</label>`).join('')}</div></div></div>
- <p class="sumerr" id="rferr"></p><div class="mact"><button class="btn gh" data-act="close">Cancel</button><button class="btn pri" data-act="saveroom" data-v="${id}">${n?'Add room':'Save changes'}</button></div>`)}
+ <p class="sumerr" id="rferr"></p><div class="mact"><button class="btn gh" data-act="close">Cancel</button><button class="btn pri" data-act="saveroom" data-v="${id}">${n?'Add lounge':'Save changes'}</button></div>`)}
 
 function aSet(m){const hrs=[...Array(17)].map((_,i)=>i+6);
  const opt=(v,sel,l)=>`<option value="${v}"${v==sel?' selected':''}>${l}</option>`;
@@ -1302,12 +1302,12 @@ function aSet(m){const hrs=[...Array(17)].map((_,i)=>i+6);
  <label class="tog"><span>Open on weekends<small>Allow Saturday and Sunday bookings</small></span><input type="checkbox" data-set="weekends"${SET.weekends?' checked':''}></label></section>
  <section class="card"><h2>Booking rules</h2>
  <label class="tog"><span>Staff bookings need approval<small>Off = staff bookings are confirmed instantly</small></span><input type="checkbox" data-set="staffApproval"${SET.staffApproval?' checked':''}></label>
- <label class="tog"><span>Staff extensions need approval<small>Off = extra time is added straight away if the room is free</small></span><input type="checkbox" data-set="extApproval"${SET.extApproval?' checked':''}></label>
+ <label class="tog"><span>Staff extensions need approval<small>Off = extra time is added straight away if the lounge is free</small></span><input type="checkbox" data-set="extApproval"${SET.extApproval?' checked':''}></label>
  <div class="fgrid"><label>Book up to<select data-set="advance">${[7,14,30,60,90].map(d=>opt(d,SET.advance,d+' days ahead')).join('')}</select></label>
  <label>Longest booking<select data-set="maxDur">${[120,240,540].map(d=>opt(d,SET.maxDur,d==540?'Full day':durTxt(d))).join('')}</select></label>
  <label>Free cancellation (guests)<select data-set="cancelHrs">${[12,24,48,72].map(d=>opt(d,SET.cancelHrs,d+' hrs before')).join('')}</select></label>
  <label>Slot length<select disabled><option>30 minutes</option></select></label></div></section>
- <section class="card"><h2>Guest rates <a class="btn gh sm" href="#admin-rooms">Edit per room</a></h2><div class="bars">${ROOMS.map(r=>`<div class="bl"><span>${esc(r.name)} <span class="ty">· ${r.cap} seats</span></span><b class="nw">${RM(r.rate)} /hr</b></div>`).join('')}</div>
+ <section class="card"><h2>Guest rates <a class="btn gh sm" href="#admin-rooms">Edit per lounge</a></h2><div class="bars">${ROOMS.map(r=>`<div class="bl"><span>${esc(r.name)} <span class="ty">· ${r.cap} seats</span></span><b class="nw">${RM(r.rate)} /hr</b></div>`).join('')}</div>
  <p class="note" style="margin:0">Guests pay the full amount online when booking. Accepted: ${Object.values(PAY).join(', ')}.</p></section>
  <section class="card"><h2>Blocked dates</h2><p class="note" style="margin:0">No bookings can be made on these days (public holidays, floor maintenance, events).</p>
  <div>${SET.blocked.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(b=>`<div class="bl"><span>${fmtD(b.d)} <span class="ty">· ${esc(b.why)}</span></span><button class="btn bad sm" data-act="rmblock" data-v="${b.d}">Remove</button></div>`).join('')||'<p class="note">None.</p>'}</div>
@@ -1320,19 +1320,19 @@ function aRep(m){const days=pastDays(30),inP=b=>days.includes(b.date)&&['approve
  const ur=PHYS().map(r=>[r,util(r.id,days)]).sort((a,b)=>b[1]-a[1]);
  const per=days.map(ds=>[ds,L.filter(b=>b.date==ds).length]),pmax=Math.max(1,...per.map(p=>p[1]));
  const top=ur[0];
- m.innerHTML=`<div class="ph"><div><h1>${top?esc(top[0].name)+' is the busiest room, at '+Math.round(top[1]*100)+'% of open hours':'Reports'}</h1><p>Last 30 days · ${fmtS(days[0])} – ${fmtS(days[days.length-1])} · ${days.length} working days</p></div><button class="btn gh" data-act="copycsv">Copy as CSV</button></div>
+ m.innerHTML=`<div class="ph"><div><h1>${top?esc(top[0].name)+' is the busiest lounge, at '+Math.round(top[1]*100)+'% of open hours':'Reports'}</h1><p>Last 30 days · ${fmtS(days[0])} – ${fmtS(days[days.length-1])} · ${days.length} working days</p></div><button class="btn gh" data-act="copycsv">Copy as CSV</button></div>
  <div class="kpis"><div class="kpi"><small>Meetings held</small><b>${L.length}</b><span>${L.filter(b=>b.type=='guest').length} by guests</span></div>
- <div class="kpi"><small>Hours booked</small><b>${Math.round(hrs)}</b><span>${XL.length?`incl. ${xh.toFixed(1)} hrs from ${XL.length} extensions`:'across '+PHYS().filter(r=>r.on).length+' active rooms'}</span></div>
+ <div class="kpi"><small>Hours booked</small><b>${Math.round(hrs)}</b><span>${XL.length?`incl. ${xh.toFixed(1)} hrs from ${XL.length} extensions`:'across '+PHYS().filter(r=>r.on).length+' active lounges'}</span></div>
  <div class="kpi hl"><small>Guest revenue</small><b>${RM(rev)}</b><span>Paid online</span></div>
  <div class="kpi"><small>Staff approval rate</small><b>${Math.round(ar*100)}%</b><span>${dec.length} decisions</span></div></div>
  <div class="card"><h2>Meetings per day</h2><div class="cols">${per.map(([ds,n])=>`<div title="${fmtS(ds)}: ${n}"><em>${n}</em><i style="height:${n/pmax*100}%"></i></div>`).join('')}</div>
  <div class="colx">${per.map(([ds],i)=>`<span>${i%5==0?fmtS(ds):''}</span>`).join('')}</div></div>
- <div class="two"><div class="card"><h2>Utilisation by room</h2><div class="bars">${ur.map(([r,u])=>`<div class="bar"><span>${esc(r.name)}</span><div class="t"><i style="width:${(u*100).toFixed(1)}%"></i></div><em>${r.on?Math.round(u*100)+'%':'Off'}</em></div>`).join('')}</div></div>
+ <div class="two"><div class="card"><h2>Utilisation by lounge</h2><div class="bars">${ur.map(([r,u])=>`<div class="bar"><span>${esc(r.name)}</span><div class="t"><i style="width:${(u*100).toFixed(1)}%"></i></div><em>${r.on?Math.round(u*100)+'%':'Off'}</em></div>`).join('')}</div></div>
  <div class="card"><h2>Meetings by department</h2><div class="bars">${dl.map(([k,n])=>`<div class="bar nv"><span>${esc(k)}</span><div class="t"><i style="width:${n/dmax*100}%"></i></div><em>${n}</em></div>`).join('')}</div></div></div>`}
 
 function detail(id){const b=B.find(x=>x.id==id),r=room(b.room);
  modal(`<h2>${esc(b.title)}</h2><p><span class="ref">${b.id}</span> · ${pill(b.status)}${b.x?' <span class="pill p-pending">Extension pending</span>':''}</p><dl class="rows">
- <div><dt>Room</dt><dd>${esc(r.name)} · ${r.cap} seats</dd></div><div><dt>When</dt><dd>${fmtD(b.date)}, ${hm(b.start)}–${hm(b.end)}</dd></div>
+ <div><dt>Lounge</dt><dd>${esc(r.name)} · ${r.cap} seats</dd></div><div><dt>When</dt><dd>${fmtD(b.date)}, ${hm(b.start)}–${hm(b.end)}</dd></div>
  ${b.end>(b.end0??b.end)?`<div><dt>Extended</dt><dd>+${b.end-b.end0} min (first booked until ${hm(b.end0)})</dd></div>`:''}
  ${b.x?`<div><dt>Extension request</dt><dd>Until ${hm(b.x.to)} (+${b.x.mins} min)</dd></div>`:''}
  ${(b.ext||[]).filter(e=>e.status=='rejected').map(e=>`<div><dt>Extension declined</dt><dd>+${e.mins} min · ${esc(e.reason)}</dd></div>`).join('')}
@@ -1342,18 +1342,18 @@ function detail(id){const b=B.find(x=>x.id==id),r=room(b.room);
  <div class="mact"><button class="btn gh" data-act="close">Close</button>${aActs(b)}</div>`)}
 
 const csv=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- return [['Ref','Date','Start','End','Booked end','Extended (min)','Extension pending until','Room','Type','Name','Dept/Company','Email','Meeting','Pax','Status','Amount (RM)'].join(','),
+ return [['Ref','Date','Start','End','Booked end','Extended (min)','Extension pending until','Lounge','Type','Name','Dept/Company','Email','Meeting','Pax','Status','Amount (RM)'].join(','),
  ...B.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start).map(b=>[b.id,b.date,hm(b.start),hm(b.end),hm(b.end0??b.end),b.end-(b.end0??b.end),b.x?hm(b.x.to):'',room(b.room)?.name,b.type,b.name,b.org,b.email,b.title,b.pax,b.status,b.amount].map(q).join(','))].join('\n')};
 
 /* ---------- routing ---------- */
-const AV_ROUTES={'admin':['Dashboard',aDash],'admin-approvals':['Approvals',aAppr],'admin-bookings':['All bookings',aBooks],'admin-calendar':['Calendar',aCal],'admin-rooms':['Rooms',aRooms],'admin-settings':['Settings',aSet],'admin-reports':['Reports',aRep]};
-const NAVS={v:[['book','Book a room'],['availability','Room availability'],['my-bookings','My bookings']],s:[['staff','Book a room'],['staff-availability','Room availability'],['staff-bookings','My bookings']]};
+const AV_ROUTES={'admin':['Dashboard',aDash],'admin-approvals':['Approvals',aAppr],'admin-bookings':['All bookings',aBooks],'admin-calendar':['Calendar',aCal],'admin-rooms':['Lounges',aRooms],'admin-settings':['Settings',aSet],'admin-reports':['Reports',aRep]};
+const NAVS={v:[['book','Book a lounge'],['availability','Lounge availability'],['my-bookings','My bookings']],s:[['staff','Book a lounge'],['staff-availability','Lounge availability'],['staff-bookings','My bookings']]};
 function route(){const h=location.hash.slice(1)||'book',adm=h.startsWith('admin'),nr=adm?'a':h.startsWith('staff')?'s':'v';
  if(nr!=ROLE&&nr!='a'){S.who=nr=='s'?'staff':'guest';S.f=nr=='s'?{...ME,pax:''}:{...GME,pax:''};S.start=null}
  ROLE=nr;document.body.dataset.mode=nr;
  document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==nr)));
  $('.brand').setAttribute('href',nr=='a'?'#admin':nr=='s'?'#staff':'#book');
- $('.sub').textContent=nr=='a'?'Admin console · Level 13, Plaza OSK':nr=='s'?'Staff meeting rooms · Level 13, Plaza OSK':'Meeting rooms · Level 13, Plaza OSK';
+ $('.sub').textContent=nr=='a'?'Admin console · Level 13, Plaza OSK':nr=='s'?'Staff meeting lounge · Level 13, Plaza OSK':'Meeting Lounge · Level 13, Plaza OSK';
  $('#nav').innerHTML=nr=='a'?'':NAVS[nr].map(([k,l])=>`<a href="#${k}" class="${k==h||(k=='book'&&!location.hash)?'on':''}">${l}</a>`).join('');
  if(adm){const k=AV_ROUTES[h]?h:'admin',pc=pending().length+pendX().length;
   $('#view').innerHTML=`<div class="admin"><nav class="side" aria-label="Admin"><div class="lbl">Admin console</div>${Object.entries(AV_ROUTES).map(([r,[l]])=>`<a href="#${r}" class="${r==k?'on':''}">${l}${r=='admin-approvals'&&pc?`<span class="badge">${pc}</span>`:''}</a>`).join('')}</nav><main class="main" id="am"></main></div>`;
@@ -1409,14 +1409,14 @@ const H={
  approve:v=>{const b=setStatus(v,'approved');closeM();toast(`${b.id} approved · ${b.name} will be notified`);route()},
  approveall:()=>{const p=pending(),px=pendX();p.forEach(b=>b.status='approved');px.forEach(b=>{const e=b.x;e.status='approved';b.ext.push(e);b.end=e.to;delete b.x});toast(`${p.length+px.length} requests approved`);route()},
  reject:v=>{const b=B.find(x=>x.id==v);modal(`<h2>Reject request ${b.id}?</h2><p>${esc(b.name)} · ${esc(b.title)} · ${fmtS(b.date)}, ${hm(b.start)}–${hm(b.end)}</p>
-  <label>Reason sent to the requester<textarea id="rjr" placeholder="e.g. Room reserved for a management meeting. Please try Penang instead."></textarea></label>
+  <label>Reason sent to the requester<textarea id="rjr" placeholder="e.g. Lounge reserved for a management meeting. Please try Penang instead."></textarea></label>
   <div class="mact"><button class="btn gh" data-act="close">Back</button><button class="btn bad" data-act="doreject" data-v="${b.id}">Reject request</button></div>`)},
  doreject:v=>{const b=setStatus(v,'rejected',{reason:$('#rjr').value.trim()||'No reason given'});closeM();toast(`${b.id} rejected · the slot is free again`);route()},
  view:v=>detail(v),
  calnav:v=>{CAL.date=v=='0'?tISO:iso(addDays(parse(CAL.date),+v));route()},
  editroom:v=>roomForm(v),
  saveroom:v=>{const name=$('#rf-name').value.trim(),cap=+$('#rf-cap').value,rate=Math.max(0,+$('#rf-rate').value||0);
-  if(!name||cap<1){$('#rferr').textContent='Enter a room name and at least 1 seat.';return}
+  if(!name||cap<1){$('#rferr').textContent='Enter a lounge name and at least 1 seat.';return}
   const o={name,cap,rate,kind:$('#rf-kind').value,on:$('#rf-on').value=='1',fac:[...document.querySelectorAll('.rf-fac:checked')].map(i=>i.value)};
   if(v=='new'){const id='R'+pad(ROOMS.length+1);ROOMS.push({id,short:name,...o})}else Object.assign(room(v),o);
   closeM();toast(v=='new'?`${name} added`:`${name} saved`);route()},
@@ -1438,7 +1438,7 @@ const H={
  xwd:v=>{const b=B.find(x=>x.id==v);delete b.x;toast('Extension request withdrawn');route()},
  xok:v=>{const b=B.find(x=>x.id==v),e=b?.x;if(!e)return;e.status='approved';b.ext.push(e);b.end=e.to;delete b.x;closeM();toast(`${b.id} extended to ${hm(b.end)} · ${b.name} will be notified`);route()},
  xno:v=>{const b=B.find(x=>x.id==v);if(!b?.x)return;modal(`<h2>Reject extension for ${b.id}?</h2><p>${esc(b.name)} · ${esc(b.title)} · ${fmtS(b.date)}, ${hm(b.start)}–${hm(b.end)}, asking to run until ${hm(b.x.to)}</p>
-  <label>Reason sent to the requester<textarea id="xrr" placeholder="e.g. The room is needed straight after for a client meeting."></textarea></label>
+  <label>Reason sent to the requester<textarea id="xrr" placeholder="e.g. The lounge is needed straight after for a client meeting."></textarea></label>
   <div class="mact"><button class="btn gh" data-act="close">Back</button><button class="btn bad" data-act="doxno" data-v="${b.id}">Reject extension</button></div>`)},
  doxno:v=>{const b=B.find(x=>x.id==v),e=b?.x;if(!e)return;e.status='rejected';e.reason=$('#xrr').value.trim()||'No reason given';b.ext.push(e);delete b.x;closeM();toast(`Extension for ${b.id} rejected · the time is free again`);route()},
  close:()=>closeM()};
