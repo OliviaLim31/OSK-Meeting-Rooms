@@ -468,6 +468,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 .pager button[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
 .pager button:disabled{opacity:.4;cursor:not-allowed}
 .pager button:hover:not(:disabled):not([aria-current]){border-color:var(--coral)}
+
+/* staff board: other people's meetings show only as Booked; your own are coral with the details */
+.bkb.own{background:var(--coral);color:#fff}
+.bkb.own.ext{background:repeating-linear-gradient(135deg,var(--coral) 0 5px,var(--coral4) 5px 10px)}
+.bkb.own.pending{background:var(--coralbg);color:var(--coraldk);border:1px dashed var(--coral)}
+.lg.mn{background:var(--coral);border-color:var(--coral)}
+.lg.mp{background:var(--coralbg);border:1px dashed var(--coral)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -601,8 +608,14 @@ function blk(b,mode,pc,o){
   return mode=='a'?`<button class="bkb ${cls}" style="${st}" data-act="view" data-v="${b.id}" title="${esc(tt)}">${lab}<small>${sub}</small></button>`
    :`<span class="bkb ${cls}" style="${st}"${tt?` title="${esc(tt)}"`:''}>${lab}<small>${sub}</small></span>`};
  const g=b.type=='guest',base=b.status=='pending'?'pending':g?'guest':'',r=room(b.room);
- if(mode=='v')return seg(b.start,hEnd(b),b.status=='pending'?'pending':'',b.status=='pending'?'Reserved':'Booked',`${hm(b.start)}–${hm(hEnd(b))}`,'');
- const hide=mode=='s'&&g,e0=Math.min(b.end0??b.end,b.end),cb=r?.parts?esc(r.short)+' · ':'';
+ const own=b.mine&&b.type=='staff';
+ if(mode=='v'||(mode=='s'&&!own))return seg(b.start,hEnd(b),b.status=='pending'?'pending':'',b.status=='pending'?'Reserved':'Booked',`${hm(b.start)}–${hm(hEnd(b))}`,'');
+ if(mode=='s'){const mb=b.status=='pending'?'own pending':'own',e1=Math.min(b.end0??b.end,b.end);
+  let m=seg(b.start,e1,mb,esc(b.title),`${hm(b.start)}–${hm(b.end)} · You`,`Your booking · ${b.title}`);
+  if(b.end>e1)m+=seg(e1,b.end,mb+' ext','+'+(b.end-e1)+'m',`to ${hm(b.end)}`,`Extended by ${b.end-e1} min, until ${hm(b.end)}`);
+  if(b.x)m+=seg(b.end,b.x.to,'xp','+'+b.x.mins+'m','pending',`Extension until ${hm(b.x.to)}, waiting for approval`);
+  return m}
+ const hide=false,e0=Math.min(b.end0??b.end,b.end),cb=r?.parts?esc(r.short)+' · ':'';
  let h=seg(b.start,e0,base,hide?'Guest booking':esc(b.title),`${cb}${hm(b.start)}–${hm(b.end)} · ${esc(hide?b.org:b.name)}`,`${hide?'Guest booking':b.title} · ${hide?b.org:b.name}`);
  if(b.end>e0)h+=seg(e0,b.end,base+' ext','+'+(b.end-e0)+'m',`to ${hm(b.end)}`,`Extended by ${b.end-e0} min, until ${hm(b.end)}`);
  if(b.x)h+=seg(b.end,b.x.to,'xp','+'+b.x.mins+'m','pending',`Extension until ${hm(b.x.to)}, waiting for approval`);
@@ -973,7 +986,7 @@ function vBook(){
  const st=ROLE=='s',ph=PHYS(),on=ph.filter(r=>r.on),c=liveCtx(),free=on.filter(r=>roomNow(r,c).k=='free').length,caps=ROOMS.filter(isOn).map(r=>r.cap),rates=ROOMS.filter(isOn).map(r=>r.rate);
  const myUp=B.filter(b=>b.mine&&b.type=='staff'&&ACT.includes(b.status)&&(b.date>tISO||(b.date==tISO&&b.end>nowMin()))).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start);
  const myPend=myUp.filter(b=>b.status=='pending'||b.x).length;
- const mq=(st?['Free for OSK staff','Book any lounge on Level 13','Approvals tracked for you','See who has which lounge','Partitions open for bigger groups','Extend a meeting that runs over']
+ const mq=(st?['Free for OSK staff','Book any lounge on Level 13','Approvals tracked for you','See what is free at a glance','Partitions open for bigger groups','Extend a meeting that runs over']
   :['Up to '+Math.max(...caps)+' seats with partitions open','Video conferencing','Confirmed instantly','Pay with FPX, card or DuitNow','Free cancellation up to '+SET.cancelHrs+' hrs','Level 13, Plaza OSK']).map(t=>`<span>${t}</span><em>•</em>`).join('');
  const copy=st?`<span class="loc-pill"><b>OSK staff</b>Signed in as ${esc(ME.name)} · ${esc(ME.dept)}</span>
   <h1>Hi ${esc(ME.name.split(' ')[0])}, <span class="hlt">which lounge today?</span></h1>
@@ -1097,8 +1110,8 @@ function done(b){const id=mk(b),r=room(b.room),p=b.status=='pending';
 
 /* ---------- STAFF: the home page scrolls straight into room availability; a free box opens a short booking form ---------- */
 function renderHomeAvail(){const el=$('#havail');if(!el)return;if(!AV.date||closed(AV.date))AV.date=firstOpen();
- const st=ROLE=='s';el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Lounge availability</h2><p>All ${PHYS().length} lounges on Level 13${st?', with who has booked each lounge':' at a glance'}.</p></div></div>
- ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0">${st?'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
+ const st=ROLE=='s';el.innerHTML=`<div class="shd" style="margin-bottom:18px"><div><h2>Lounge availability</h2><p>All ${PHYS().length} lounges on Level 13${st?', with your own bookings marked':' at a glance'}.</p></div></div>
+ ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0">${st?'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span><span><span class="lg mn"></span>Your booking</span><span><span class="lg mp"></span>Your request, awaiting approval</span>':'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
  <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,st?'s':'v',AVF)}</div>`}
 const SB={};
 function staffAsk(id,t,ds,dur){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',pax:Math.min(4,r.cap),dur:dur||[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
@@ -1188,8 +1201,8 @@ addEventListener('scroll',()=>{if(RS.inp)rsPlace()},{passive:true,capture:true})
 const AV={date:null};let MT='up';
 function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S.date:firstOpen();
  const st=ROLE=='s';
- $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Lounge availability</h1><p>All ${PHYS().length} lounges on Level 13 at a glance${st?', with who has booked each lounge':''}.</p></div></div></section>
- <div class="wrap">${dateStrip(AV.date,'avdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span>${st?'<span><span class="lg ap"></span>Staff meeting</span><span><span class="lg gs"></span>Guest booking</span><span><span class="lg ex"></span>Extended time</span><span><span class="lg pd"></span>Pending approval</span>':'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
+ $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>Lounge availability</h1><p>All ${PHYS().length} lounges on Level 13 at a glance${st?', with your own bookings marked':''}.</p></div></div></section>
+ <div class="wrap">${dateStrip(AV.date,'avdate')}<div class="legend" style="margin:14px 0"><span><span class="lg"></span>Free</span>${st?'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span><span><span class="lg mn"></span>Your booking</span><span><span class="lg mp"></span>Your request, awaiting approval</span>':'<span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
  <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div>
  <div class="tlwrap">${timeline(AV.date,st?'s':'v',AVF)}</div></div>`}
 function bCard(b,actions){const d=parse(b.date),r=room(b.room),nm=nowMin(),live=b.date==tISO&&b.start<=nm&&b.end>nm&&ACT.includes(b.status),e0=b.end0??b.end,rj=(b.ext||[]).filter(e=>e.status=='rejected').at(-1);
