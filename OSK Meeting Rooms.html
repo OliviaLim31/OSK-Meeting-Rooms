@@ -518,6 +518,27 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .5s ease-out,transform .5s cubic-bezier(.2,.7,.2,1)}
 .rv.rvin{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* staff sign-in page */
+.lgwrap{position:relative;min-height:calc(100svh - var(--hdrh,66px));display:flex;align-items:center;justify-content:center;padding:40px 16px;box-sizing:border-box;overflow:hidden}
+.lgwrap>.skyimg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.lgcard{position:relative;z-index:1;width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:14px;padding:32px;box-shadow:0 24px 60px -30px rgba(16,37,63,.25)}
+.lgcard h1{font-size:clamp(30px,3vw,38px);line-height:1.1;margin:16px 0 6px;color:var(--ink)}
+.lgsub{margin:0 0 20px;color:var(--mute)}
+.lgms{width:100%;justify-content:center;gap:10px}
+.lgor{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--mute);font-size:13px}
+.lgor::before,.lgor::after{content:"";flex:1;border-top:1px solid var(--line)}
+.lgrow{display:flex;justify-content:space-between;align-items:baseline}
+.lgrow a{font-weight:500;font-size:13px;color:var(--gold2)}
+.lgkeep{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:12px 0 0}
+.lgerr{color:#B3261E;font-size:14px;margin:10px 0 0;min-height:1px}
+.lgerr:empty{margin:0}
+.lgbtn{width:100%;justify-content:center;margin-top:14px}
+.lgcard input[aria-invalid=true]{border-color:#B3261E}
+.lgcard .note{margin:16px 0 0;font-size:13px;color:var(--mute)}
+#nav button.so{background:none;border:0;border-left:1px solid var(--line);margin-left:6px;padding:10px 12px 10px 16px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;white-space:nowrap}
+#nav button.so:hover{color:var(--ink)}
+body[data-mode=s] .copy h1{font-size:clamp(28px,min(3.2vw,5.6vh),50px)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1031,11 +1052,11 @@ function vBook(){
  const myPend=myUp.filter(b=>b.status=='pending'||b.x).length;
  const mq=(st?['Free for OSK staff','Book any lounge on Level 13','Approvals tracked for you','See what is free at a glance','Partitions open for bigger groups','Extend a meeting that runs over']
   :['Up to '+Math.max(...caps)+' seats with partitions open','Video conferencing','Confirmed instantly','Pay with FPX, card or DuitNow','Free cancellation up to '+SET.cancelHrs+' hrs','Level 13, Plaza OSK']).map(t=>`<span>${t}</span><em>•</em>`).join('');
- const copy=st?`<span class="loc-pill"><b>OSK staff</b>Signed in as ${esc(ME.name)} · ${esc(ME.dept)}</span>
-  <h1>Hi ${esc(ME.name.split(' ')[0])}, <span class="hlt">which lounge today?</span></h1>
+ const copy=st?`<span class="loc-pill"><b>OSK staff</b>${STAFF_IN?`Signed in as ${esc(ME.name)} · ${esc(ME.dept)}`:'Staff booking · sign in with your OSK account'}</span>
+  <h1>Hi ${STAFF_IN?esc(ME.name.split(' ')[0]):'there'},<br>which <span class="hlt">lounge</span> today?</h1>
   <p>Book any of the ${ph.length} lounges on Level 13 at no charge. ${SET.staffApproval?'Your request holds the slot until an admin approves it.':'Bookings are confirmed instantly.'}</p>
-  <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a lounge</button><a class="btn wh big" href="#staff-bookings">My bookings${myUp.length?` (${myUp.length})`:''}</a></div>
-  <div class="trust"><span><i></i>No charge for staff</span><span><i></i>${myPend} request${myPend==1?'':'s'} awaiting approval</span><span><i></i>${openTxt()}</span></div>`
+  <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a lounge</button><a class="btn wh big" href="#staff-bookings">My bookings${STAFF_IN&&myUp.length?` (${myUp.length})`:''}</a></div>
+  <div class="trust"><span><i></i>No charge for staff</span><span><i></i>${STAFF_IN?`${myPend} request${myPend==1?'':'s'} awaiting approval`:(SET.staffApproval?'Approved by an admin':'Confirmed instantly')}</span><span><i></i>${openTxt()}</span></div>`
   :`<span class="loc-pill"><b>Level 13</b>Plaza OSK, Jalan Ampang</span>
   <h1>Meeting lounges in the heart of KL. <span class="hlt">Book in a minute.</span></h1>
   <p>${ph.length} lounges on one floor, from ${Math.min(...caps)}-seat interview lounges to ${Math.max(...caps)} seats with the partitions open. Pay online and you're confirmed on the spot.</p>
@@ -1046,7 +1067,7 @@ function vBook(){
    <li><span><b>Send your request</b><span>Your staff ID is filled in for you. The slot is held while you wait.</span></span></li>
    <li><span><b>Get approved</b><span>You'll get an email as soon as an admin approves or declines.</span></span></li>
    <li><span><b>Running over?</b><span>Extend from My bookings if the lounge is free after you.</span></span></li></ol></div>`;
- const nextCard=`<div class="hcard g"><h3>Your upcoming bookings</h3><p>${myUp.length?'Your next meetings on Level 13.':'Nothing booked yet.'}</p><div class="alist">${myUp.slice(0,3).map(b=>`<div class="aitem"><div><b>${esc(b.title)}</b><p>${esc(room(b.room).name)} · ${fmtS(b.date)}, ${hm(b.start)}–${hm(b.end)}${b.x?' · extension pending':''}</p></div>${pill(b.status)}</div>`).join('')}</div>
+ const nextCard=!STAFF_IN?`<div class="hcard g"><h3>Your bookings</h3><p>Sign in with your OSK work account to book a lounge and see your upcoming meetings.</p><a class="btn pri" href="#staff-login?next=staff-bookings" style="margin-top:14px">Sign in</a></div>`:`<div class="hcard g"><h3>Your upcoming bookings</h3><p>${myUp.length?'Your next meetings on Level 13.':'Nothing booked yet.'}</p><div class="alist">${myUp.slice(0,3).map(b=>`<div class="aitem"><div><b>${esc(b.title)}</b><p>${esc(room(b.room).name)} · ${fmtS(b.date)}, ${hm(b.start)}–${hm(b.end)}${b.x?' · extension pending':''}</p></div>${pill(b.status)}</div>`).join('')}</div>
    <a class="btn gh" href="#staff-bookings" style="margin-top:14px">See all my bookings</a></div>`;
  const stepsGuest=`<div class="hcard g"><h3>How booking works</h3><p>Three steps and you're confirmed.</p><ol>
    <li><span><b>Pick a lounge and time</b><span>Hourly rates are shown on every lounge.</span></span></li>
@@ -1061,7 +1082,7 @@ function vBook(){
   <div class="planbox"><div class="pcap"><span class="live"><b>${free} of ${on.length}</b><span>lounges free · ${c.label}</span></span><span class="legend" style="margin:0"><span class="st free"><i></i>Free</span><span class="st busy"><i></i>In use</span><span class="st res"><i></i>Reserved</span><span class="st off"><i></i>Maintenance</span><span class="st op"><i></i>Movable partition</span><span style="color:var(--mute)">· Drag to turn, scroll to zoom, press T for top view</span></span></div><div id="planwrap"></div><div class="zoom" role="group" aria-label="Floor plan view"><button class="ztop${T3.usedTop?' used':''}" data-act="ztop" aria-pressed="${!!T3.top}" aria-label="Top view" title="Top view (press T)">Top</button><button id="zin" data-act="zin" aria-label="Zoom in" title="Zoom in (or scroll, or pinch)">+</button><button id="zout" data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zreset" aria-label="Reset view" title="Reset view"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button></div><div class="pinfo" id="pinfo"></div></div></div></section>
  <div class="marq" aria-hidden="true"><div>${mq+mq}</div></div>
  <div class="stats"><div><b>${ph.length}</b><span>meeting lounges</span></div><div><b>${Math.min(...caps)}–${Math.max(...caps)}</b><span>seats per lounge</span></div>${st?`<div><b>${ROOMS.filter(r=>r.parts).length}</b><span>combined layouts</span></div>`:`<div><b>${RM(Math.min(...rates))}</b><span>per hour, from</span></div>`}<div><b>${hm(SET.open*60)}–${hm(SET.close*60)}</b><span>${SET.weekends?'every day':'Monday to Friday'}</span></div></div>
- ${st?'<section class="bkband" id="booking"><div class="band2" id="havail"></div></section>':`<section class="band2" id="rooms"><div class="shd"><div><h2><span class="hlt">${ph.length} lounges</span>, one floor</h2><p>Movable partitions join Lounge 1 &amp; 2, and Lounges 7, 8 and 9 in any combination, for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
+ ${st?(STAFF_IN?'<section class="bkband" id="booking"><div class="band2" id="havail"></div></section>':''):`<section class="band2" id="rooms"><div class="shd"><div><h2><span class="hlt">${ph.length} lounges</span>, one floor</h2><p>Movable partitions join Lounge 1 &amp; 2, and Lounges 7, 8 and 9 in any combination, for groups of up to ${Math.max(...caps)}. Pick by size and setup.</p></div>
   <div class="gnav"><button data-act="gal" data-v="-1" aria-label="Previous lounges">‹</button><button data-act="gal" data-v="1" aria-label="Next lounges">›</button></div></div><div class="gal" id="gal"></div></section>
  <section class="bkband" id="booking"><div class="band2" id="bk"></div></section>`}
  <section class="band2">${st?`<div class="how">${stepsStaff+nextCard}</div>`:infoV()}
@@ -1416,22 +1437,44 @@ const csv=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 /* ---------- routing ---------- */
 const AV_ROUTES={'admin':['Dashboard',aDash],'admin-approvals':['Approvals',aAppr],'admin-bookings':['All bookings',aBooks],'admin-calendar':['Calendar',aCal],'admin-rooms':['Lounges',aRooms],'admin-settings':['Settings',aSet],'admin-reports':['Reports',aRep]};
 const NAVS={v:[['book','Book a lounge'],['availability','Lounge availability'],['my-bookings','My bookings']],s:[['staff','Book a lounge'],['staff-availability','Lounge availability'],['staff-bookings','My bookings']]};
-function route(){const h=location.hash.slice(1)||'book',adm=h.startsWith('admin'),nr=adm?'a':h.startsWith('staff')?'s':'v';
+function route(){const h=location.hash.slice(1)||'book';
+ if(!STAFF_IN&&(h=='staff-availability'||h=='staff-bookings')){toLogin(h);return}
+ const adm=h.startsWith('admin'),nr=adm?'a':h.startsWith('staff')?'s':'v';
  if(nr!=ROLE&&nr!='a'){S.who=nr=='s'?'staff':'guest';S.f=nr=='s'?{...ME,pax:''}:{...GME,pax:''};S.start=null}
  ROLE=nr;document.body.dataset.mode=nr;
  document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==nr)));
  $('.brand').setAttribute('href',nr=='a'?'#admin':nr=='s'?'#staff':'#book');
  $('.sub').textContent=nr=='a'?'Admin console · Level 13, Plaza OSK':nr=='s'?'Staff meeting lounge · Level 13, Plaza OSK':'Meeting Lounge · Level 13, Plaza OSK';
- $('#nav').innerHTML=nr=='a'?'':NAVS[nr].map(([k,l])=>`<a href="#${k}" class="${k==h||(k=='book'&&!location.hash)?'on':''}">${l}</a>`).join('');
+ $('#nav').innerHTML=nr=='a'?'':NAVS[nr].map(([k,l])=>`<a href="#${k}" class="${k==h||(k=='book'&&!location.hash)?'on':''}">${l}</a>`).join('')+(nr=='s'&&STAFF_IN?'<button type="button" class="so" data-act="signout">Sign out</button>':'');
  if(adm){const k=AV_ROUTES[h]?h:'admin',pc=pending().length+pendX().length;
   $('#view').innerHTML=`<div class="admin"><nav class="side" aria-label="Admin"><div class="lbl">Admin console</div>${Object.entries(AV_ROUTES).map(([r,[l]])=>`<a href="#${r}" class="${r==k?'on':''}">${l}${r=='admin-approvals'&&pc?`<span class="badge">${pc}</span>`:''}</a>`).join('')}</nav><main class="main" id="am"></main></div>`;
   AV_ROUTES[k][1]($('#am'))}
- else(({'availability':()=>{vBook();requestAnimationFrame(()=>goHome(h))},'my-bookings':vMine,'staff-availability':()=>{vBook();requestAnimationFrame(()=>goHome(h))},'staff-bookings':vMine})[h]||vBook)()}
+ else(({'availability':()=>{vBook();requestAnimationFrame(()=>goHome(h))},'my-bookings':vMine,'staff-availability':()=>{vBook();requestAnimationFrame(()=>goHome(h))},'staff-bookings':vMine})[h]||(h.startsWith('staff-login')?vLogin:vBook))()}
 document.addEventListener('click',e=>{const a=e.target.closest?.('#nav a,.brand,a[href="#availability"]');if(!a||!HOME[ROLE]||!$('#havail'))return;const h=a.getAttribute('href').slice(1);if(!HOME[ROLE].includes(h))return;
  e.preventDefault();try{history.replaceState(null,'','#'+h)}catch(_){}goHome(h,1)});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);closeM();
  if(HOME[ROLE]?.includes(h)&&$('#havail')){goHome(h,1);return}
  scrollTo(0,0);route()});
+
+/* ---------- staff sign-in (prototype: any work email and password signs you in) ---------- */
+let STAFF_IN=(()=>{try{return sessionStorage.getItem('oskStaff')=='1'}catch(_){return false}})();
+const GATED=new Set(['scrollto','bookroom','avslot','bookSel','room','slot','sbbook','extend','cancel']);
+function toLogin(next){const t='staff-login?next='+encodeURIComponent(next||'staff-availability');if(location.hash.slice(1)==t){route();return}location.hash=t}
+function staffIn(on,keep){STAFF_IN=on;try{on?sessionStorage.setItem('oskStaff','1'):sessionStorage.removeItem('oskStaff')}catch(_){}
+ if(!on)return;const nx=decodeURIComponent((location.hash.split('next=')[1]||'staff-availability'));toast(`Signed in as ${ME.name}`);location.hash=nx}
+function vLogin(){
+ $('#view').innerHTML=`<section class="lgwrap">${sky()}<div class="lgcard"><span class="loc-pill"><b>OSK staff</b>Level 13, Plaza OSK</span>
+  <h1>Sign in to <span class="hlt">book</span></h1><p class="lgsub">Use your OSK work account. Staff bookings are free.</p>
+  <button class="btn wh big lgms" data-act="loginms"><svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true"><path fill="#F25022" d="M1 1h9v9H1z"/><path fill="#7FBA00" d="M11 1h9v9h-9z"/><path fill="#00A4EF" d="M1 11h9v9H1z"/><path fill="#FFB900" d="M11 11h9v9h-9z"/></svg>Continue with Microsoft 365</button>
+  <div class="lgor"><span>or use your work email</span></div>
+  <form id="lgf" novalidate><div class="fgrid">
+   <label class="full"><span>Work email</span><input id="lgE" type="email" autocomplete="username" placeholder="name@osk.com.my" required></label>
+   <label class="full"><span class="lgrow">Password<a href="#" data-act="forgot">Forgot password?</a></span><input id="lgP" type="password" autocomplete="current-password" required></label></div>
+   <label class="lgkeep"><input id="lgK" type="checkbox" checked>Keep me signed in on this device</label>
+   <p class="lgerr" id="lgErr" role="alert"></p>
+   <button class="btn pri big lgbtn" type="submit">Sign in</button></form>
+  <p class="note">Prototype: any work email and password signs you in as ${esc(ME.name)}.</p></div></section>`;
+ setTimeout(()=>$('#lgE')?.focus(),60)}
 
 /* ---------- actions ---------- */
 function pickRoom(v){S.room=v;if(S.start!=null&&slotState(v,S.date,S.start,S.dur)!='ok')S.start=null;renderPlan();renderBk()}
@@ -1510,10 +1553,20 @@ const H={
   <label>Reason sent to the requester<textarea id="xrr" placeholder="e.g. The lounge is needed straight after for a client meeting."></textarea></label>
   <div class="mact"><button class="btn gh" data-act="close">Back</button><button class="btn bad" data-act="doxno" data-v="${b.id}">Reject extension</button></div>`)},
  doxno:v=>{const b=B.find(x=>x.id==v),e=b?.x;if(!e)return;e.status='rejected';e.reason=$('#xrr').value.trim()||'No reason given';b.ext.push(e);delete b.x;closeM();toast(`Extension for ${b.id} rejected · the time is free again`);route()},
- close:()=>closeM()};
+ close:()=>closeM(),
+ login:()=>{const em=$('#lgE'),pw=$('#lgP'),er=$('#lgErr');const okE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
+  em.setAttribute('aria-invalid',String(!okE));pw.setAttribute('aria-invalid',String(!pw.value));
+  if(!okE||!pw.value){er.textContent=!okE?'Enter your OSK work email, for example name@osk.com.my.':'Enter your password.';(!okE?em:pw).focus();return}
+  staffIn(true,$('#lgK')?.checked)},
+ loginms:()=>staffIn(true,true),
+ forgot:()=>toast('Ask the IT helpdesk to reset your OSK password (prototype)'),
+ signout:()=>{staffIn(false);try{history.replaceState(null,'','#staff')}catch(_){}scrollTo(0,0);route();toast('Signed out')}};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
  if(el.type=='radio'){S.pay=el.value;return}
- const f=H[el.dataset.act];if(!f)return;if(el.tagName!='A')e.preventDefault();f(el.dataset.v)});
+ const f=H[el.dataset.act];if(!f)return;if(el.tagName!='A')e.preventDefault();
+ if(ROLE=='s'&&!STAFF_IN&&GATED.has(el.dataset.act)&&!(el.dataset.act=='scrollto'&&!['booking','havail'].includes(el.dataset.v))){e.preventDefault();return toLogin('staff-availability')}
+ f(el.dataset.v)});
+document.addEventListener('submit',e=>{if(e.target.id=='lgf'){e.preventDefault();H.login()}});
 modalEl.addEventListener('click',e=>{if(e.target==modalEl&&!mLock)closeM()});
 addEventListener('keydown',e=>{if((e.key=='t'||e.key=='T')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&modalEl.hidden&&!e.target.closest?.('input,textarea,select,[contenteditable]')&&T3.st=='on'&&T3.box?.isConnected){e.preventDefault();H.ztop()}});
 addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='sbt'){e.preventDefault();staffBook();return}if(e.key=='Escape'&&!modalEl.hidden&&!mLock)closeM();if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('g[data-act=plan]')){e.preventDefault();H.plan(e.target.dataset.v)}else if(e.key=='Escape'&&modalEl.hidden&&S.pv){S.pv=null;renderPlan()}});
