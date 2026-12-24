@@ -573,11 +573,11 @@ body[data-mode=s] .copy h1{font-size:clamp(28px,min(3.2vw,5.6vh),50px)}
 /* staff header: Sign in / Sign out in the same place */
 #nav button.so.si{color:var(--ink);font-weight:600}
 /* hover: a quick glint sweeps across every clickable button (all three views) */
-.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr{position:relative;overflow:hidden;isolation:isolate;--gl:rgba(176,132,76,.22)}
-.btn.pri,.btn.dk,.btn.okb,.chip[aria-pressed=true],.opt[aria-pressed=true],.date.sel,.slot.sel,.mode button[aria-pressed=true],.pager button[aria-current=page],.gnav button:last-child{--gl:rgba(255,255,255,.55)}
-:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr)::before{content:"";position:absolute;top:-10%;bottom:-10%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,var(--gl) 50%,transparent);transform:skewX(-18deg);pointer-events:none;opacity:0;z-index:1}
-:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr):hover:not(:disabled):not([aria-disabled=true])::before{animation:glint .65s ease-out}
-@keyframes glint{0%{left:-60%;opacity:1}100%{left:125%;opacity:1}}
+.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr{position:relative;overflow:hidden;isolation:isolate;--gl:rgba(201,160,106,.18)}
+.btn.pri,.btn.dk,.btn.okb,.chip[aria-pressed=true],.opt[aria-pressed=true],.date.sel,.slot.sel,.mode button[aria-pressed=true],.pager button[aria-current=page],.gnav button:last-child{--gl:rgba(255,255,255,.3)}
+:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr)::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:60%;background:linear-gradient(100deg,transparent 0%,var(--gl) 45%,var(--gl) 55%,transparent 100%);transform:skewX(-14deg);filter:blur(6px);pointer-events:none;opacity:0;z-index:1}
+:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr):hover:not(:disabled):not([aria-disabled=true])::before{animation:glint .9s cubic-bezier(.3,.6,.3,1)}
+@keyframes glint{0%{left:-70%;opacity:0}20%{opacity:1}80%{opacity:1}100%{left:120%;opacity:0}}
 @media (prefers-reduced-motion:reduce){:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button,.mode button,#nav button.so,.pr)::before{animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
