@@ -539,7 +539,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 #nav button.so{background:none;border:0;border-left:1px solid var(--line);margin-left:6px;padding:10px 12px 10px 16px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;white-space:nowrap}
 #nav button.so:hover{color:var(--ink)}
 body[data-mode=s] .copy h1{font-size:clamp(28px,min(3.2vw,5.6vh),50px)}
-@media(min-width:761px){body[data-mode=s] .copy{align-self:center}}
+@media(min-width:761px){body[data-mode=s] .copy{align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}body[data-mode=s] .copy>h1{margin-top:auto}body[data-mode=s] .copy>.trust{margin-bottom:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
