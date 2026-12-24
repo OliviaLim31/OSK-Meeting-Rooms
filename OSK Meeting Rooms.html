@@ -540,6 +540,35 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 #nav button.so:hover{color:var(--ink)}
 body[data-mode=s] .copy h1{font-size:clamp(28px,min(3.2vw,5.6vh),50px)}
 @media(min-width:761px){body[data-mode=s] .copy{align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}body[data-mode=s] .copy>h1{margin-top:auto}body[data-mode=s] .copy>.trust{margin-bottom:auto}}
+
+/* staff booking: invite people (Microsoft 365 directory) and follow replies */
+.ppl{margin-top:14px}
+.pplbox{position:relative;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:5px;background:#fff}
+.pplbox:focus-within{border-color:var(--coral);box-shadow:0 0 0 3px #f15b502e}
+.chips{display:contents}
+.pchip{display:inline-flex;align-items:center;gap:6px;background:var(--coralbg);border-radius:6px;padding:3px 2px 3px 3px;font-size:13px;color:var(--ink)}
+.pchip button{border:0;background:none;width:24px;height:24px;cursor:pointer;color:var(--mute);font-size:17px;line-height:1;border-radius:4px}
+.pchip button:hover{color:var(--ink);background:#fff8}
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:#EEF1F4;color:var(--ink);font:700 10px/1 Inter,sans-serif;font-style:normal}
+.pplq{flex:1;min-width:200px;display:flex;align-items:center;gap:6px;padding:0 6px;color:var(--mute);margin:0}
+.pplq input{border:0!important;outline:0;box-shadow:none!important;flex:1;font:inherit;font-size:14px;padding:7px 0;background:none;min-width:0}
+.pplres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 16px 36px -18px #10253f55;z-index:5;max-height:250px;overflow:auto;padding:4px}
+.pr{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px;border-radius:6px;cursor:pointer;font:inherit;color:var(--ink)}
+.pr:hover,.pr:focus{background:var(--coralbg);outline:0}
+.pr .av{width:30px;height:30px;font-size:11px}
+.pr b{display:block;font-size:14px}.pr small{display:block;color:var(--mute);font-size:12px}
+.pnone{margin:0;padding:10px;color:var(--mute);font-size:14px}
+.tmsw{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:14px;color:var(--ink)}
+.meet{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.tms{display:inline-flex;align-items:center;gap:6px;background:#EEF0FB;color:#464EB8;font-weight:600;font-size:13px;padding:4px 10px;border-radius:6px;text-decoration:none}
+.tms:hover{background:#E2E5F8}
+.avs{display:inline-flex;padding-left:6px}
+.avs .av{width:30px;height:30px;margin-left:-6px;background:#fff;box-shadow:inset 0 0 0 2px #C9CED6;font-size:10px}
+.avs .av.accepted{box-shadow:inset 0 0 0 2px #2E8B57}
+.avs .av.declined{box-shadow:inset 0 0 0 2px #D9534F}
+.rsvp{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.mref{margin-left:auto}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -636,6 +665,12 @@ const clash=(rid,ds,s,e,ig)=>B.find(b=>b.date==ds&&ACT.includes(b.status)&&b.id!
   if(q<.07){const amt=b.type=='guest'?room(b.room).rate*m/60:0;b.ext.push({from:b.end,to,mins:m,status:'approved',at:b.created,amount:amt});b.end=to;b.amount+=amt}
   else if(q<.09&&b.type=='staff'&&b.date>tISO)b.x={from:b.end,to,mins:m,at:Date.now()-36e5}});
 }
+/* OSK people directory (prototype list; the live system searches Microsoft 365 through Microsoft Graph) */
+const DIR=[['Daniel Tan','Financial Services'],['Priya Nair','Group Finance'],['Wong Kar Hoe','Construction'],['Farid Ismail','Hospitality'],['Melissa Lim','Human Resources'],['Hafiz Kamal','IT'],['Grace Chong','Industries'],['Ravi Kumar','Legal & Secretarial'],['Chloe Ng','Property'],['Kavitha Pillai','Human Resources'],['Sarah Ng','Corporate Communications'],['Amir Hakim','Property'],['Lee Chee Wai','Risk Management'],['Nurul Aina','Group Finance'],['Jason Lim','Investor Relations']]
+ .map(([name,dept],i)=>({id:'u'+(i+1),name,dept,email:name.toLowerCase().replace(/[^a-z ]/g,'').trim().replace(/ +/g,'.')+'@osk.com.my'}));
+const ini=n=>n.split(/[\s.@]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+{let k=0;const ST=['accepted','pending','declined','accepted','pending'];
+ B.filter(b=>b.mine&&b.type=='staff').forEach(b=>{const n=[2,4,1,3,0][k%5];b.att=Array.from({length:n},(_,j)=>({...DIR[(k*3+j)%DIR.length],st:ST[(k+j)%ST.length]}));b.teams=k%3!=1;k++})}
 function closed(ds){const d=parse(ds),w=d.getDay(),bl=SET.blocked.find(x=>x.d==ds);
  if(bl)return bl.why;if(!SET.weekends&&(w==0||w==6))return'Closed on weekends';if(d<TODAY)return'Past date';
  if(Math.round((d-TODAY)/864e5)>SET.advance)return'Outside booking window';return''}
@@ -1179,22 +1214,43 @@ function renderHomeAvail(){const el=$('#havail');if(!el)return;if(!AV.date||clos
  ${dateStrip(AV.date,'hdate')}<div class="legend" style="margin:14px 0">${st?'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span><span><span class="lg mn"></span>Your booking</span><span><span class="lg mp"></span>Your request, awaiting approval</span>':'<span><span class="lg"></span>Free</span><span><span class="lg ap"></span>Booked</span><span><span class="lg pd"></span>Reserved</span>'}</div>
  <p class="qb">Click or drag across empty boxes to select a time, then press Book this time</p><div class="selbar"><div class="selact"><span class="selinfo">No time selected yet</span><button class="pclose" style="position:static;width:32px;height:32px" data-act="selClear" aria-label="Clear selection">×</button><button class="btn pri" data-act="bookSel" disabled>Book this time</button></div></div><div class="tlwrap">${timeline(AV.date,st?'s':'v',AVF)}</div>`}
 const SB={};
-function staffAsk(id,t,ds,dur){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',pax:Math.min(4,r.cap),dur:dur||[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
+function staffAsk(id,t,ds,dur){const r=room(id);Object.assign(SB,{id,t,ds,title:'',note:'',cc:[],teams:true,pax:Math.min(4,r.cap),dur:dur||[60,30].find(d=>slotState(id,ds,t,d)=='ok')||30});sbModal()}
 function sbModal(){const r=room(SB.id),ap=SET.staffApproval,ds=[...new Set([30,60,90,120,180,240,SB.dur])].filter(d=>d<=SET.maxDur).sort((a,b)=>a-b);
  modal(`<h2>Book ${esc(r.name)}</h2><p>${fmtD(SB.ds)} · up to ${r.cap} seats</p>
  <div class="sbg"><div><span class="sl">Starts</span><b class="sbv">${hm(SB.t)}</b></div><div><span class="sl">Ends</span><b class="sbv">${hm(SB.t+SB.dur)}</b></div></div>
  <span class="sl">How long</span><div class="opts" style="margin:6px 0 16px">${ds.map(d=>`<button class="opt" data-act="sbdur" data-v="${d}" aria-pressed="${d==SB.dur}" ${slotState(SB.id,SB.ds,SB.t,d)=='ok'?'':'disabled'}>${durTxt(d)}</button>`).join('')}</div>
  <div class="fgrid"><label class="full"><span>Meeting title <span class="rq">*</span></span><input id="sbt" value="${esc(SB.title)}" placeholder="e.g. Project sync" autocomplete="off"></label>
  <label><span>Attendees</span><input id="sbp" type="number" min="1" max="${r.cap}" inputmode="numeric" value="${SB.pax}"></label></div>
+ <div class="ppl"><span class="sl">Invite people</span>
+  <div class="pplbox"><span id="sbcc" class="chips">${ccChips()}</span>
+   <label class="pplq"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sbq" placeholder="Search OSK people by name, email or team" autocomplete="off" aria-label="Search people to invite" aria-controls="sbres"></label>
+   <div class="pplres" id="sbres" role="listbox" hidden></div></div>
+  <label class="tmsw"><input id="sbtm" type="checkbox" ${SB.teams?'checked':''}>Add a Microsoft Teams meeting link</label>
+  <p class="note" style="margin:6px 0 0">Everyone you add gets an Outlook calendar invite, and you can follow their replies in My bookings.</p></div>
  <details class="qnote"${SB.note?' open':''}><summary>Add a note for the admin team</summary><textarea id="sbn" placeholder="Catering, layout, equipment…">${esc(SB.note)}</textarea></details>
  <p class="note">Booking as ${esc(ME.name)} · ${esc(ME.sid)} · ${esc(ME.dept)}</p>${ap?'<p class="warn">The slot is held for you until an admin approves it.</p>':''}<p class="sumerr" id="sberr" role="alert"></p>
  <div class="mact"><button class="btn gh" data-act="close">Cancel</button><button class="btn pri" data-act="sbbook">${ap?'Send request':'Book lounge'}</button></div>`);setTimeout(()=>$('#sbt')?.focus(),40)}
-function sbKeep(){SB.title=$('#sbt')?.value||'';SB.pax=+$('#sbp')?.value||SB.pax;SB.note=$('#sbn')?.value||''}
+function sbKeep(){SB.title=$('#sbt')?.value||'';SB.pax=+$('#sbp')?.value||SB.pax;SB.note=$('#sbn')?.value||'';if($('#sbtm'))SB.teams=$('#sbtm').checked}
+const ccChips=()=>(SB.cc||[]).map(p=>`<span class="pchip"><i class="av">${ini(p.name)}</i>${esc(p.name)}<button type="button" data-act="ccrm" data-v="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button></span>`).join('');
+function sbSearch(){const q=($('#sbq')?.value||'').trim().toLowerCase(),box=$('#sbres');if(!box)return;if(!q){box.hidden=true;box.innerHTML='';return}
+ const res=DIR.filter(p=>!SB.cc.some(c=>c.id==p.id)&&(p.name+' '+p.email+' '+p.dept).toLowerCase().includes(q)).slice(0,6);
+ const em=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q)&&!DIR.some(p=>p.email==q)&&!SB.cc.some(c=>c.email==q);
+ box.innerHTML=res.map(p=>`<button type="button" class="pr" role="option" data-act="ccadd" data-v="${p.id}"><i class="av">${ini(p.name)}</i><span><b>${esc(p.name)}</b><small>${esc(p.email)} · ${esc(p.dept)}</small></span></button>`).join('')
+  +(em?`<button type="button" class="pr" role="option" data-act="ccadd" data-v="x:${esc(q)}"><i class="av">@</i><span><b>Invite ${esc(q)}</b><small>Not in the OSK directory</small></span></button>`:'')
+  +(res.length||em?'':`<p class="pnone">No one at OSK matches “${esc(q)}”.</p>`);
+ box.hidden=false}
+document.addEventListener('input',e=>{if(e.target.id=='sbq')sbSearch()});
+document.addEventListener('keydown',e=>{if(e.target.id!='sbq')return;const box=$('#sbres');
+ if(e.key=='Enter'){e.preventDefault();box?.querySelector('.pr')?.click()}
+ else if(e.key=='ArrowDown'){e.preventDefault();box?.querySelector('.pr')?.focus()}
+ else if(e.key=='Backspace'&&!e.target.value&&SB.cc.length){SB.cc.pop();$('#sbcc').innerHTML=ccChips()}
+ else if(e.key=='Escape'&&box&&!box.hidden){e.stopPropagation();box.hidden=true}},true);
 function staffBook(){const r=room(SB.id),ti=$('#sbt'),t=ti.value.trim(),pi=$('#sbp'),pax=+pi.value,err=$('#sberr');
  if(!t){ti.classList.add('err');err.textContent='Add a meeting title.';ti.focus();return}
  if(!(pax>=1&&pax<=r.cap)){pi.classList.add('err');err.textContent=`${r.name} seats up to ${r.cap}.`;return}
  if(slotState(SB.id,SB.ds,SB.t,SB.dur)!='ok'){err.textContent='Sorry, that slot was just taken. Pick another box.';return}
- done({room:r.id,date:SB.ds,start:SB.t,end:SB.t+SB.dur,type:'staff',name:ME.name,org:ME.dept,email:ME.email,phone:'',sid:ME.sid,title:t,pax,notes:($('#sbn')?.value||'').trim(),amount:0,mine:true,created:Date.now(),status:SET.staffApproval?'pending':'approved'});
+ done({room:r.id,date:SB.ds,start:SB.t,end:SB.t+SB.dur,type:'staff',name:ME.name,org:ME.dept,email:ME.email,phone:'',sid:ME.sid,title:t,pax,notes:($('#sbn')?.value||'').trim(),amount:0,mine:true,created:Date.now(),status:SET.staffApproval?'pending':'approved',att:SB.cc.map(p=>({...p,st:'pending'})),teams:!!$('#sbtm')?.checked});
+ {const n=SB.cc.length;if(n)setTimeout(()=>toast(`Calendar invite sent to ${n} ${n==1?'person':'people'}`),500)}
  if(location.hash.includes('availability'))vAvail();else renderHomeAvail()}
 
 /* availability boards: drag across free boxes in one row to choose how long, then book */
@@ -1273,15 +1329,19 @@ function vAvail(){if(!AV.date||closed(AV.date))AV.date=S.date&&!closed(S.date)?S
 function bCard(b,actions){const d=parse(b.date),r=room(b.room),nm=nowMin(),live=b.date==tISO&&b.start<=nm&&b.end>nm&&ACT.includes(b.status),e0=b.end0??b.end,rj=(b.ext||[]).filter(e=>e.status=='rejected').at(-1);
  return `<article class="bcard"><div class="dd"><small>${DOW[d.getDay()]}</small><b>${d.getDate()}</b><small>${MON[d.getMonth()]}</small></div>
  <div><h3>${esc(b.title)}</h3><p>${esc(r?.name)} · ${hm(b.start)}–${hm(b.end)} · ${b.pax} pax${b.end>e0?` <span class="xt">· extended +${b.end-e0} min</span>`:''}${b.x?` <span class="xt">· +${b.x.mins} min requested, until ${hm(b.x.to)}</span>`:''}</p>
- <p><span class="ref">${b.id}</span>${b.amount?' · '+RM(b.amount):''}${b.reason?' · Reason: '+esc(b.reason):''}${rj&&!b.x?' · Extension declined: '+esc(rj.reason):''}</p></div>
+ <p><span class="ref">${b.id}</span>${b.amount?' · '+RM(b.amount):''}${b.reason?' · Reason: '+esc(b.reason):''}${rj&&!b.x?' · Extension declined: '+esc(rj.reason):''}</p>${meetInfo(b)}</div>
  <div class="r">${live?'<span class="pill p-live">In progress</span>':''}${pill(b.status)}${actions}</div></article>`}
+function meetInfo(b){const a=b.att||[];if(b.type!='staff'||(!a.length&&!b.teams))return'';const n=k=>a.filter(x=>x.st==k).length;
+ return `<div class="meet">${b.teams?`<a class="tms" href="#" data-act="teams" data-v="${b.id}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/></svg>Join Microsoft Teams meeting</a>`:''}
+ ${a.length?`<span class="avs">${a.slice(0,5).map(x=>`<i class="av ${x.st}" title="${esc(x.name)} · ${x.st}">${ini(x.name)}</i>`).join('')}${a.length>5?`<i class="av">+${a.length-5}</i>`:''}</span><span class="rsvp">${n('accepted')} accepted · ${n('declined')} declined · ${n('pending')} pending</span>`:'<span class="rsvp">No one invited</span>'}</div>`}
 const canX=b=>(b.status=='approved'||b.status=='confirmed')&&!b.x&&isOn(room(b.room));
 function vMine(){const up=b=>b.date>tISO||(b.date==tISO&&b.end>nowMin()),s=ROLE=='s';
  const mine=B.filter(b=>b.mine&&b.type==(s?'staff':'guest')),list=MT=='up'?mine.filter(b=>up(b)&&ACT.includes(b.status)).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start):mine.filter(b=>!up(b)||!ACT.includes(b.status)).sort((a,b)=>b.date.localeCompare(a.date)||b.start-a.start);
- const acts=b=>`<div class="acts">${canX(b)?`<button class="btn gh sm" data-act="extend" data-v="${b.id}">Extend time</button>`:''}${b.x?`<button class="btn gh sm" data-act="xwd" data-v="${b.id}">Withdraw extension</button>`:''}<button class="btn bad sm" data-act="cancel" data-v="${b.id}">Cancel</button></div>`;
+ const xNo=(b,m)=>{const to=b.end+m;return to>SET.close*60||to-b.start>SET.maxDur||!!clash(b.room,b.date,b.end,to,b.id)};
+ const acts=b=>`<div class="acts">${canX(b)?[30,60].map(m=>`<button class="btn gh sm" data-act="xq" data-v="${b.id}|${m}" ${xNo(b,m)?'disabled':''}>+${m==30?'30 min':'1 hour'}</button>`).join(''):''}${b.x?`<button class="btn gh sm" data-act="xwd" data-v="${b.id}">Withdraw extension</button>`:''}<button class="btn bad sm" data-act="cancel" data-v="${b.id}">Cancel</button></div>`;
  $('#view').innerHTML=`<section class="hero slim"><div class="in"><div><h1>My bookings</h1><p>${s?`Signed in as ${esc(ME.name)} (${esc(ME.sid)}), ${esc(ME.dept)}.`:`Signed in as ${esc(GME.name)}, ${esc(GME.org)}. Receipts are sent to ${esc(GME.email)}.`}</p></div></div></section>
- <div class="wrap"><div class="tabs"><button class="chip" data-act="mtab" data-v="up" aria-pressed="${MT=='up'}">Upcoming</button><button class="chip" data-act="mtab" data-v="past" aria-pressed="${MT=='past'}">Past &amp; cancelled</button></div>
- ${MT=='up'?`<p class="note" style="margin:0 0 14px">Running over? Use <b>Extend time</b> on a confirmed booking, as long as the lounge is free after you. ${s?(SET.extApproval?'Staff extensions go to the admin team for approval; the extra time is held while you wait.':'Extensions are added straight away.'):"Extra time is charged at the lounge's hourly rate."}</p>`:''}
+ <div class="wrap"><div class="tabs"><button class="chip" data-act="mtab" data-v="up" aria-pressed="${MT=='up'}">Upcoming</button><button class="chip" data-act="mtab" data-v="past" aria-pressed="${MT=='past'}">Past &amp; cancelled</button>${s&&MT=='up'?'<button class="btn gh sm mref" data-act="rsvp">Refresh replies</button>':''}</div>
+ ${MT=='up'?`<p class="note" style="margin:0 0 14px">Running over? Use <b>+30 min</b> or <b>+1 hour</b> on a confirmed booking, as long as the lounge is free after you. ${s?(SET.extApproval?'Staff extensions go to the admin team for approval; the extra time is held while you wait.':'Extensions are added straight away.'):"Extra time is charged at the lounge's hourly rate."}</p>`:''}
  <div class="mine">${list.map(b=>bCard(b,MT=='up'?acts(b):'')).join('')||`<p class="empty">${MT=='up'?`No upcoming bookings. <a href="#${s?'staff':'book'}">Book a lounge</a>`:'Nothing here yet.'}</p>`}</div></div>`}
 const X={id:null,m:0};
 function extendAsk(id,sel){const b=B.find(x=>x.id==id),r=room(b.room),g=b.type=='guest',c=SET.close*60;
@@ -1555,6 +1615,13 @@ const H={
   <div class="mact"><button class="btn gh" data-act="close">Back</button><button class="btn bad" data-act="doxno" data-v="${b.id}">Reject extension</button></div>`)},
  doxno:v=>{const b=B.find(x=>x.id==v),e=b?.x;if(!e)return;e.status='rejected';e.reason=$('#xrr').value.trim()||'No reason given';b.ext.push(e);delete b.x;closeM();toast(`Extension for ${b.id} rejected · the time is free again`);route()},
  close:()=>closeM(),
+ ccadd:v=>{sbKeep();const p=v.startsWith('x:')?{id:v,name:v.slice(2),email:v.slice(2),dept:'Guest'}:DIR.find(x=>x.id==v);if(!p||SB.cc.some(c=>c.id==p.id))return;SB.cc.push(p);
+  const r=room(SB.id);if(SB.pax<SB.cc.length+1){SB.pax=Math.min(r.cap,SB.cc.length+1);const pi=$('#sbp');if(pi)pi.value=SB.pax}
+  $('#sbcc').innerHTML=ccChips();$('#sbq').value='';sbSearch();$('#sbq').focus()},
+ ccrm:v=>{SB.cc=SB.cc.filter(c=>c.id!=v);$('#sbcc').innerHTML=ccChips();$('#sbq')?.focus()},
+ teams:()=>toast('In the live system this opens the meeting in Microsoft Teams'),
+ xq:v=>{const[id,m]=v.split('|');extendAsk(id,+m)},
+ rsvp:()=>{let c=0;B.filter(b=>b.mine&&b.type=='staff').forEach(b=>(b.att||[]).forEach(a=>{if(a.st=='pending'&&Math.random()<.6){a.st=Math.random()<.8?'accepted':'declined';c++}}));vMine();toast(c?`${c} new ${c==1?'reply':'replies'} from Outlook`:'No new replies yet')},
  login:()=>{const em=$('#lgE'),pw=$('#lgP'),er=$('#lgErr');const okE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim());
   em.setAttribute('aria-invalid',String(!okE));pw.setAttribute('aria-invalid',String(!pw.value));
   if(!okE||!pw.value){er.textContent=!okE?'Enter your OSK work email, for example name@osk.com.my.':'Enter your password.';(!okE?em:pw).focus();return}
