@@ -569,6 +569,16 @@ body[data-mode=s] .copy h1{font-size:clamp(28px,min(3.2vw,5.6vh),50px)}
 .rsvp{font-size:13px;color:var(--mute)}
 .tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .mref{margin-left:auto}
+
+/* staff header: Sign in / Sign out in the same place */
+#nav button.so.si{color:var(--ink);font-weight:600}
+/* hover: a quick glint sweeps across every clickable button (all three views) */
+.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr{position:relative;overflow:hidden;isolation:isolate;--gl:rgba(176,132,76,.22)}
+.btn.pri,.btn.dk,.btn.okb,.chip[aria-pressed=true],.opt[aria-pressed=true],.date.sel,.slot.sel,.mode button[aria-pressed=true],.pager button[aria-current=page],.gnav button:last-child{--gl:rgba(255,255,255,.55)}
+:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr)::before{content:"";position:absolute;top:-10%;bottom:-10%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,var(--gl) 50%,transparent);transform:skewX(-18deg);pointer-events:none;opacity:0;z-index:1}
+:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button:not(.ztop),.mode button,#nav button.so,.pr):hover:not(:disabled):not([aria-disabled=true])::before{animation:glint .65s ease-out}
+@keyframes glint{0%{left:-60%;opacity:1}100%{left:125%;opacity:1}}
+@media (prefers-reduced-motion:reduce){:is(.btn,.chip,.opt,.date,.slot,.tile,.pager button,.gnav button,.zoom button,.mode button,#nav button.so,.pr)::before{animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1506,7 +1516,7 @@ function route(){const h=location.hash.slice(1)||'book';
  document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v==nr)));
  $('.brand').setAttribute('href',nr=='a'?'#admin':nr=='s'?'#staff':'#book');
  $('.sub').textContent=nr=='a'?'Admin console · Level 13, Plaza OSK':nr=='s'?'Staff meeting lounge · Level 13, Plaza OSK':'Meeting Lounge · Level 13, Plaza OSK';
- $('#nav').innerHTML=nr=='a'?'':NAVS[nr].map(([k,l])=>`<a href="#${k}" class="${k==h||(k=='book'&&!location.hash)?'on':''}">${l}</a>`).join('')+(nr=='s'&&STAFF_IN?'<button type="button" class="so" data-act="signout">Sign out</button>':'');
+ $('#nav').innerHTML=nr=='a'?'':NAVS[nr].map(([k,l])=>`<a href="#${k}" class="${k==h||(k=='book'&&!location.hash)?'on':''}">${l}</a>`).join('')+(nr=='s'?(STAFF_IN?'<button type="button" class="so" data-act="signout">Sign out</button>':'<button type="button" class="so si" data-act="signin">Sign in</button>'):'');
  if(adm){const k=AV_ROUTES[h]?h:'admin',pc=pending().length+pendX().length;
   $('#view').innerHTML=`<div class="admin"><nav class="side" aria-label="Admin"><div class="lbl">Admin console</div>${Object.entries(AV_ROUTES).map(([r,[l]])=>`<a href="#${r}" class="${r==k?'on':''}">${l}${r=='admin-approvals'&&pc?`<span class="badge">${pc}</span>`:''}</a>`).join('')}</nav><main class="main" id="am"></main></div>`;
   AV_ROUTES[k][1]($('#am'))}
@@ -1627,6 +1637,7 @@ const H={
   if(!okE||!pw.value){er.textContent=!okE?'Enter your OSK work email, for example name@osk.com.my.':'Enter your password.';(!okE?em:pw).focus();return}
   staffIn(true,$('#lgK')?.checked)},
  loginms:()=>staffIn(true,true),
+ signin:()=>toLogin(location.hash.slice(1).startsWith('staff-login')?(decodeURIComponent(location.hash.split('next=')[1]||'staff')):'staff'),
  forgot:()=>toast('Ask the IT helpdesk to reset your OSK password (prototype)'),
  signout:()=>{staffIn(false);try{history.replaceState(null,'','#staff')}catch(_){}scrollTo(0,0);route();toast('Signed out')}};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
