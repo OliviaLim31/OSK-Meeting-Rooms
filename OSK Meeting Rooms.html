@@ -539,6 +539,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 #nav button.so{background:none;border:0;border-left:1px solid var(--line);margin-left:6px;padding:10px 12px 10px 16px;font:inherit;font-size:15px;color:var(--mute);cursor:pointer;white-space:nowrap}
 #nav button.so:hover{color:var(--ink)}
 body[data-mode=s] .copy h1{font-size:clamp(28px,min(3.2vw,5.6vh),50px)}
+@media(min-width:761px){body[data-mode=s] .copy{align-self:center}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1053,7 +1054,7 @@ function vBook(){
  const mq=(st?['Free for OSK staff','Book any lounge on Level 13','Approvals tracked for you','See what is free at a glance','Partitions open for bigger groups','Extend a meeting that runs over']
   :['Up to '+Math.max(...caps)+' seats with partitions open','Video conferencing','Confirmed instantly','Pay with FPX, card or DuitNow','Free cancellation up to '+SET.cancelHrs+' hrs','Level 13, Plaza OSK']).map(t=>`<span>${t}</span><em>•</em>`).join('');
  const copy=st?`<span class="loc-pill"><b>OSK staff</b>${STAFF_IN?`Signed in as ${esc(ME.name)} · ${esc(ME.dept)}`:'Staff booking · sign in with your OSK account'}</span>
-  <h1>Hi ${STAFF_IN?esc(ME.name.split(' ')[0]):'there'},<br>which <span class="hlt">lounge</span> today?</h1>
+  <h1>Hi ${STAFF_IN?esc(ME.name.split(' ')[0]):'Osker'},<br>which <span class="hlt">lounge</span> today?</h1>
   <p>Book any of the ${ph.length} lounges on Level 13 at no charge. ${SET.staffApproval?'Your request holds the slot until an admin approves it.':'Bookings are confirmed instantly.'}</p>
   <div class="ctas"><button class="btn pri big" data-act="scrollto" data-v="booking">Book a lounge</button><a class="btn wh big" href="#staff-bookings">My bookings${STAFF_IN&&myUp.length?` (${myUp.length})`:''}</a></div>
   <div class="trust"><span><i></i>No charge for staff</span><span><i></i>${STAFF_IN?`${myPend} request${myPend==1?'':'s'} awaiting approval`:(SET.staffApproval?'Approved by an admin':'Confirmed instantly')}</span><span><i></i>${openTxt()}</span></div>`
