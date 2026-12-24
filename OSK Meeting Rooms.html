@@ -482,12 +482,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 @media(max-width:1100px){.top .sub{display:none}}
 @media(min-width:761px) and (max-width:980px){.vin{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px}.pcap .legend>span:last-child{display:none}}
 @media(min-width:761px){
- .vh{min-height:0}
+ .vh{min-height:calc(100svh - var(--hdrh,66px) - 42px - 108px);display:flex;flex-direction:column;justify-content:center}
  .vin{width:100%;max-width:max(1320px,min(1640px,94vw));box-sizing:border-box;padding-top:clamp(18px,3.2vh,40px);padding-bottom:clamp(14px,2.6vh,32px);align-items:start}
  .copy>:first-child,.planbox .pcap{margin-top:0}
  .copy h1{font-size:clamp(32px,min(3.9vw,6.2vh),58px);margin:clamp(10px,2vh,18px) 0}
  .copy p{font-size:clamp(15px,min(1.3vw,2.2vh),18px);margin-bottom:clamp(14px,3vh,26px)}
- .p3{width:min(100%,calc((100svh - var(--hdrh,66px) - 290px) * 830 / 550));margin:0 auto}
+ .p3{width:min(100%,calc((100svh - var(--hdrh,66px) - 340px) * 830 / 550));margin:0 auto}
 }
 
 /* live count: plain text, no pill, lined up with the legend below */
@@ -499,14 +499,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 .planbox .live b{font:700 30px/1 "Mona Sans",Inter,sans-serif;color:var(--coral);letter-spacing:-.01em}
 
 /* slimmer coral strip that sits inside the first screen */
-.marq{padding:8px 0;font-size:15px;line-height:20px}
+.marq{padding:11px 0;font-size:16px;line-height:20px}
 .marq span{margin:0 18px}
 
 /* compact figures band, so header + hero + coral strip + figures all fit the first screen */
 @media(min-width:761px){
- .stats div{height:79px;box-sizing:border-box;padding:10px 16px;display:flex;flex-direction:column;justify-content:center}
- .stats b{font-size:clamp(24px,min(2.6vw,4vh),34px)}
- .stats span{font-size:13px}
+ .stats div{height:108px;box-sizing:border-box;padding:10px 16px;display:flex;flex-direction:column;justify-content:center}
+ .stats b{font-size:clamp(28px,min(3vw,4.6vh),42px)}
+ .stats span{font-size:14px;margin-top:2px}
 }
 
 /* tighter section spacing below the first screen */
