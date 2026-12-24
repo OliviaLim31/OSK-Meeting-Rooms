@@ -482,8 +482,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
 @media(max-width:1100px){.top .sub{display:none}}
 @media(min-width:761px) and (max-width:980px){.vin{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:20px}.pcap .legend>span:last-child{display:none}}
 @media(min-width:761px){
- .vh{min-height:calc(100svh - var(--hdrh,66px) - 36px - 79px);display:flex;flex-direction:column;justify-content:center}
- .vin{width:100%;max-width:max(1320px,min(1640px,94vw));box-sizing:border-box;padding-top:clamp(20px,4vh,56px);padding-bottom:clamp(20px,4vh,48px)}
+ .vh{min-height:0}
+ .vin{width:100%;max-width:max(1320px,min(1640px,94vw));box-sizing:border-box;padding-top:clamp(18px,3.2vh,40px);padding-bottom:clamp(14px,2.6vh,32px);align-items:start}
+ .copy>:first-child,.planbox .pcap{margin-top:0}
  .copy h1{font-size:clamp(32px,min(3.9vw,6.2vh),58px);margin:clamp(10px,2vh,18px) 0}
  .copy p{font-size:clamp(15px,min(1.3vw,2.2vh),18px);margin-bottom:clamp(14px,3vh,26px)}
  .p3{width:min(100%,calc((100svh - var(--hdrh,66px) - 290px) * 830 / 550));margin:0 auto}
@@ -507,6 +508,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--coral)}
  .stats b{font-size:clamp(24px,min(2.6vw,4vh),34px)}
  .stats span{font-size:13px}
 }
+
+/* tighter section spacing below the first screen */
+.band2{padding-top:clamp(32px,4vw,56px);padding-bottom:clamp(32px,4vw,56px)}
+#booking>.band2{padding-bottom:24px}
+#booking+.band2{padding-top:24px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
